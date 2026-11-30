@@ -81,8 +81,8 @@
 		// rejected gpt-6-luna with "does not support the configured model".
 		"default_model": {
 			"effort": "medium",
-   "provider": "openai",
-			"model": "gpt-6-astra",
+   "provider": "openai-subscribed",
+			"model": "gpt-6.2-sol",
 			"enable_thinking": true,
 		},
 		// ctrl-enter. Thinking off, like the gemini-3.5-flash this slot used to hold.
@@ -132,7 +132,7 @@
     "provider": "openai-subscribed",
     "model": "gpt-6.2-sol",
     "enable_thinking": true,
-    "effort": "low"
+    "effort": "medium"
    }
   ],
 		"model_parameters": [],

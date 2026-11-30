@@ -48,14 +48,15 @@ survey() {
 	df -h /
 	echo
 	echo "## Largest under ~ (uncompressed)"
-	du -xh --max-depth=3 "$HOME" 2>/dev/null | sort -h -r | awk '$1 ~ /[GT]$/' | head -40
+	# Keep partial results from unreadable dirs and consume the full pipeline under pipefail.
+	{ du -xh --max-depth=3 "$HOME" 2>/dev/null || true; } | sort -h -r | awk '$1 ~ /[GT]$/ && count++ < 40'
 	echo
 	echo "## Cargo profile dirs"
 	find_profiles | xargs -r -d '\n' du -sh 2>/dev/null | sort -h -r
 	echo
 	echo "## System"
-	du -sh /var/cache/pacman/pkg 2>/dev/null
-	journalctl --disk-usage 2>/dev/null
+	du -sh /var/cache/pacman/pkg 2>/dev/null || echo "Pacman cache includes unreadable dirs; size may be incomplete."
+	journalctl --disk-usage 2>/dev/null || echo "Journal usage unavailable without additional permissions."
 }
 
 prune() {
@@ -75,7 +76,7 @@ prune() {
 	# 3. report
 	after=$(free_bytes)
 	echo
-	echo "Freed $(numfmt --to=iec $((after - before))), $(numfmt --to=iec "$after") now free."
+	echo "Freed $(numfmt --to=iec -- $((after - before))), $(numfmt --to=iec "$after") now free."
 	echo "Needs sudo, run if wanted:"
 	echo "  sudo paccache -rk1 && sudo paccache -ruk0   # pacman cache: $(du -sh /var/cache/pacman/pkg 2>/dev/null | cut -f1)"
 	echo "  sudo journalctl --vacuum-size=500M          # journal"
