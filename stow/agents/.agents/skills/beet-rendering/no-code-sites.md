@@ -49,7 +49,10 @@ cargo build -p beet-cli
 cargo run -p beet-cli --bin export_scenes && ~/.cargo_target/debug/beet load target/scenes/default-cli.json
 ~/.cargo_target/debug/beet --entry=site serve --server=http --port=8339   # then git checkout .beet/scene.json
 ```
-A `.bsx`/`.mdx`/`.md` edit needs a server RESTART (RoutesDir scans at startup). `beet check <site>` validates without serving (exit 70 on an error-level diagnostic).
+A `.bsx`/`.mdx`/`.md` edit needs a server RESTART (RoutesDir scans at startup). `beet check <site>` validates without serving (exit 70 on an error-level diagnostic). Serve with `--stage=prod` for `tests/site_browser.rs`: a dev server lists the unlisted docs. Restart with `pkill -x beet`, never `pkill -f "beet --entry"`, which matches and kills the calling shell.
+
+## Page scripts
+A script that builds DOM clones `data-prototype` widgets the page renders inside a `class="hidden"` box (`<NumberField data-prototype="value" class="..."/>`, a template forwards extra attributes and merges `class`), so the script names no class and `beet check` sees every one (`site/routes/docs/design/logo.bsx`). A `<fieldset>` is `min-width: min-content` by default: give it `min-width=Rem(0.0)` or it overflows a phone.
 
 ## Parity verification (matching a compiled reference)
 When a no-code site must match a compiled one (eg `examples/rsx_site`):
