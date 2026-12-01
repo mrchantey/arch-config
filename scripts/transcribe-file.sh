@@ -72,11 +72,16 @@ trap 'rm -f "$wav"' EXIT
 ffmpeg -v error -y -i "$in" -vn -ac 1 -ar 16000 "$wav"
 
 "$venv/bin/python" - "$wav" "$out" "$title" "$model" "$lang" <<'PY' 2> >(grep -v HF_TOKEN >&2)
-import gc, json, subprocess, sys, time
+import gc, json, subprocess, sys, time, wave
 import ctranslate2
+import numpy as np
 from faster_whisper import WhisperModel
 
 wav, out, title, forced, lang = sys.argv[1:6]
+# decoded here rather than by faster-whisper: its PyAV call passes `metadata_errors`, which
+# PyAV 19 removed. ffmpeg above wrote 16 kHz mono s16, which is what Whisper takes.
+with wave.open(wav, "rb") as f:
+    audio = np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(np.float32) / 32768
 gpu = ctranslate2.get_cuda_device_count() > 0
 
 def free_vram_mib():
@@ -116,7 +121,7 @@ for size, compute, need in ladder:
         model = WhisperModel(size, device="cuda" if gpu else "cpu", compute_type=compute)
         # VAD (Silero) cuts at silences so Whisper never sees a window of dead air, which is
         # where it hallucinates; beam 5 costs decoder memory but is worth it.
-        gen, info = model.transcribe(wav, language=lang, beam_size=5, vad_filter=True,
+        gen, info = model.transcribe(audio, language=lang, beam_size=5, vad_filter=True,
                                      vad_parameters=dict(min_silence_duration_ms=500))
         segs = []
         for seg in gen:
