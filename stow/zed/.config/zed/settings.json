@@ -3,7 +3,7 @@
 {
 	// "show_completions_on_input": false,
 	"icon_theme": "Zed (Default)",
- "buffer_font_size": 20.0,
+ "buffer_font_size": 22.0,
  "agent_buffer_font_size": 19.0,
  "agent_ui_font_size": 24.0,
  "git_commit_buffer_font_size": 20.0,
@@ -80,7 +80,7 @@
 		// resolve; the gpt-6 ids exist in the binary but the inline assistant
 		// rejected gpt-6-luna with "does not support the configured model".
 		"default_model": {
-			"effort": "medium",
+			"effort": "high",
    "provider": "openai-subscribed",
 			"model": "gpt-6.2-sol",
 			"enable_thinking": true,
@@ -132,7 +132,7 @@
     "provider": "openai-subscribed",
     "model": "gpt-6.2-sol",
     "enable_thinking": true,
-    "effort": "medium"
+    "effort": "high"
    }
   ],
 		"model_parameters": [],

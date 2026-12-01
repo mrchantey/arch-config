@@ -30,6 +30,7 @@ Read the entry before touching its subject.
 - Global agent instructions and user skills: `stow/agents/README.md`
 - Dictation, transcription, TTS and sharing the GPU between them: `docs/transcription.md`
 - Chrome, Chromium and Electron flags (mic gain during calls, the keyring): `docs/chromium-flags.md`
+- Audio and video development, beet's build dependencies and its audio rig (v4l2loopback, speech-dispatcher): header of `scripts/install-av-dev.sh`
 - Saved per-app volumes (WirePlumber state, tracked per device): comment on `stow-device` in `justfile`
 - Codex `/voice`: header of `stow/pipewire/.config/pipewire/client.conf.d/codex-voice.conf`
 - Thunderbird shared preferences, encrypted account snapshots and restore: `stow/thunderbird/README.md`

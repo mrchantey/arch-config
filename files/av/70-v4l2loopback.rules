@@ -1,0 +1,4 @@
+# Open v4l2loopback's control device to the seat's user, as cameras already
+# are, so beet's audio rig adds and removes its camera with no root
+# (see scripts/install-av-dev.sh).
+KERNEL=="v4l2loopback", TAG+="uaccess"

@@ -89,6 +89,10 @@ init-rainbow-cat:
 install-logind:
 	bash scripts/install-logind.sh
 
+# audio and video dev, beet_av's build and its audio rig (packages and why: the script)
+install-av-dev:
+	bash scripts/install-av-dev.sh
+
 # rainbow-cat system-level tweaks that need root (e.g. Lightspeed receiver drag fix)
 install-rainbow-cat:
 	bash scripts/rainbow-cat/install.sh
@@ -250,6 +254,7 @@ stow-device device:
 init-sudo:
 	just install-apps-init
 	just install-logind
+	just install-av-dev
 
 # Run commands that must not be done as sudo
 init-user:

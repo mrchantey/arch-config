@@ -9,3 +9,11 @@ The first launch created a separate empty `default-release` profile because this
 - [ ] In the open Thunderbird window, confirm the expected remote calendar events and address-book contacts are available. Their configurations are restored, but their contents have not been verified. Resolve any authentication prompt in Thunderbird without printing credentials.
 
 Verified `~/.thunderbird` is a real directory and `~/.thunderbird/arch-config/user.js` links to the shared stowed file with `mailnews.headers.sendUserAgent = false`. Never print decrypted snapshot contents while verifying. Local-only mail, calendar events and OpenPGP keys are outside this snapshot and remain in any previous profile.
+
+## 2026-12-01 audio and video dev (from rainbow-cat)
+
+A dev machine now gets beet_av's build dependencies and what beet's audio rig needs, a v4l2loopback module whose control device the user can write, and speech-dispatcher, see the header of `scripts/install-av-dev.sh`.
+
+- [ ] (ask first) `just install-av-dev`, installs the packages (with the headers of every installed kernel, so DKMS builds v4l2loopback for each), installs the three files under `files/av/` into `/etc`, loads the module and checks `/dev/v4l2loopback` is writable; needs the sudo password.
+
+Verify `lsmod | grep v4l2loopback` lists it with no devices (`ls /dev/video*` unchanged), `test -w /dev/v4l2loopback` succeeds as the user, and `spd-say --version` runs.

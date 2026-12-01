@@ -13,3 +13,7 @@ Workflow: edit here and `just stow-files`, or tweak in the GUI and `just pull-fi
 ## systemd/logind.conf.d/
 
 Drop-ins for `/etc/systemd/logind.conf.d/`, installed by `just install-logind` with root. `30-lid-external-power.conf` stops a closed lid on mains power from suspending the laptop; its header has the reasoning, and the diagnosis is in `docs/devices/silver-fox.md`.
+
+## av/
+
+The v4l2loopback module's boot load (`modules-load.d`), its options (`modprobe.d`, no devices at load) and a udev rule opening its control device to the seat's user, installed by `just install-av-dev` with root. Together they let beet's audio rig add and remove a virtual camera of its own with no root; the script's header has the reasoning.
