@@ -3,7 +3,7 @@
 {
 	// "show_completions_on_input": false,
 	"icon_theme": "Zed (Default)",
- "buffer_font_size": 22.0,
+ "buffer_font_size": 20.0,
  "agent_buffer_font_size": 19.0,
  "agent_ui_font_size": 24.0,
  "git_commit_buffer_font_size": 20.0,

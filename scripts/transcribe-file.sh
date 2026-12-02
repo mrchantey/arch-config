@@ -19,8 +19,9 @@
 # under gpu-exclusive, which stops them and restarts them when this exits.
 #
 # Model ladder (unless --model): large-v3 int8_float16, large-v3-turbo float16, medium
-# int8_float16, small.en float16. Rungs that need more VRAM than nvidia-smi reports free are
-# skipped and a CUDA out-of-memory error moves to the next rung. On a 4 GB card the winner
+# int8_float16, small.en float16, then medium int8 on the CPU. Rungs that need more VRAM than
+# nvidia-smi reports free are skipped and a CUDA out-of-memory error moves to the next rung,
+# so with the GPU held by another process (`--keep-gpu`) the CPU transcribes, slower. On a 4 GB card the winner
 # is large-v3-turbo: large-v3 shares turbo's encoder, whose working memory alone peaks near
 # 3.5 GB, and its extra decoder weights do not fit; measured on the A2000, every large-v3
 # configuration OOMs. Turbo does a 75 minute recording in about 2.5 minutes there.
@@ -93,13 +94,18 @@ def free_vram_mib():
 
 # (model, compute type, approx peak MiB with beam_size=5, measured on the A2000; large-v3 is
 # an estimate since it never fit there)
+# (model, compute type, approx peak MiB, device); with too little VRAM free for any GPU
+# model, ie another process holding it under --keep-gpu, the CPU takes over
+cpu_ladder = [("large-v3-turbo", "int8", 0, "cpu"), ("medium", "int8", 0, "cpu"),
+              ("small.en", "int8", 0, "cpu")]
 if forced:
-    ladder = [(forced, "float16" if gpu else "int8", 0)]
+    ladder = [(forced, "float16" if gpu else "int8", 0, "cuda" if gpu else "cpu")]
 elif gpu:
-    ladder = [("large-v3", "int8_float16", 4600), ("large-v3-turbo", "float16", 3300),
-              ("medium", "int8_float16", 1800), ("small.en", "float16", 900)]
+    ladder = [("large-v3", "int8_float16", 4600, "cuda"), ("large-v3-turbo", "float16", 3300, "cuda"),
+              ("medium", "int8_float16", 1800, "cuda"), ("small.en", "float16", 900, "cuda"),
+              ("medium", "int8", 0, "cpu")]
 else:
-    ladder = [("large-v3-turbo", "int8", 0), ("medium", "int8", 0), ("small.en", "int8", 0)]
+    ladder = cpu_ladder
 free = free_vram_mib() if gpu else None
 
 def srt_ts(s):
@@ -111,14 +117,14 @@ def md_ts(s):
     return f"{h:02d}:{m:02d}:{s:02d}"
 
 segs, used = None, None
-for size, compute, need in ladder:
+for size, compute, need, device in ladder:
     if free is not None and need > free:
         print(f"skipping {size}: needs about {need} MiB free, have {free}", file=sys.stderr, flush=True)
         continue
-    print(f"trying {size} ({compute}) on {'gpu' if gpu else 'cpu'}", file=sys.stderr, flush=True)
+    print(f"trying {size} ({compute}) on {device}", file=sys.stderr, flush=True)
     t0 = time.time()
     try:
-        model = WhisperModel(size, device="cuda" if gpu else "cpu", compute_type=compute)
+        model = WhisperModel(size, device=device, compute_type=compute)
         # VAD (Silero) cuts at silences so Whisper never sees a window of dead air, which is
         # where it hallucinates; beam 5 costs decoder memory but is worth it.
         gen, info = model.transcribe(audio, language=lang, beam_size=5, vad_filter=True,
@@ -139,7 +145,7 @@ for size, compute, need in ladder:
         except NameError: pass
         gc.collect()
 if segs is None:
-    sys.exit("transcribe-file: no model in the ladder fit in GPU memory")
+    sys.exit("transcribe-file: no model in the ladder could transcribe")
 size, compute = used
 print(f"transcribed with {size} ({compute}): {len(segs)} segments in {time.time()-t0:.0f}s", file=sys.stderr, flush=True)
 

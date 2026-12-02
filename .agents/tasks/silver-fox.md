@@ -17,3 +17,12 @@ A dev machine now gets beet_av's build dependencies and what beet's audio rig ne
 - [ ] (ask first) `just install-av-dev`, installs the packages (with the headers of every installed kernel, so DKMS builds v4l2loopback for each), installs the three files under `files/av/` into `/etc`, loads the module and checks `/dev/v4l2loopback` is writable; needs the sudo password.
 
 Verify `lsmod | grep v4l2loopback` lists it with no devices (`ls /dev/video*` unchanged), `test -w /dev/v4l2loopback` succeeds as the user, and `spd-say --version` runs.
+
+## 2026-12-03 Nautilus copy paths shortcut (from rainbow-cat)
+
+`Ctrl+Alt+C` in Nautilus copies selected local paths as plain text.
+
+- [ ] `just stow-nautilus`, links the shortcut and its script without replacing other Nautilus files.
+- [ ] If Nautilus is running, use `nautilus --quit` once any file operations finish, then reopen it. Nautilus reads its script shortcuts once per process.
+
+Verify by selecting two local files in Nautilus, pressing `Ctrl+Alt+C`, and pasting into a text editor. Expect one absolute path per line.

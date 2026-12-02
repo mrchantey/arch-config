@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+paths=${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}
+[[ -n $paths ]] || exit 0
+
+# Strip Nautilus's final separator so a single path pastes without a newline.
+printf '%s' "${paths%$'\n'}" | wl-copy --type 'text/plain;charset=utf-8'
