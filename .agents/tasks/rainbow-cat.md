@@ -7,3 +7,11 @@ WirePlumber's saved per-app volumes now live in the device package, so an app si
 - [ ] commit `stow/hypr-rainbow-cat/.local/state/wireplumber/stream-properties`, the package's `.gitignore` keeps the rest untracked
 
 Verify: `readlink ~/.local/state/wireplumber` points into `stow/hypr-rainbow-cat`; after changing an app's volume in a mixer, `git status` shows `stream-properties` modified.
+
+## 2026-12-03 skills CLI (from silver-fox)
+
+Fresh installs now get the `skills` CLI through `just install-mise-tools`, see [dev tooling](../../docs/dev-tooling.md). This does not install any individual skills.
+
+- [ ] `omarchy-mise-install npm:skills skills`, adds the wrapper without rerunning the other runtime setup.
+
+Verify: `DISABLE_TELEMETRY=1 skills --version` installs the CLI on first use and prints its version.

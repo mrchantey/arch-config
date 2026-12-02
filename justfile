@@ -529,6 +529,7 @@ install-mise-tools:
 	omarchy-mise-install gh
 	omarchy-mise-install npm:wrangler wrangler
 	omarchy-mise-install npm:cf cf
+	omarchy-mise-install npm:skills skills
 	# ACP adapter for the Zed agent panel. Zed can install this itself, but only for a
 	# "type": "registry" agent — we run it as "type": "custom" behind scripts/acp-tee.sh
 	# so the reply stream can be tapped for read-aloud, which means we own the install.
