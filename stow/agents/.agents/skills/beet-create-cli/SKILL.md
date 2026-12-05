@@ -92,11 +92,13 @@ pub(crate) struct EntryParams {
 
 Rules for a param's type, the same for a `#[param]` and a field of a `Params<T>` group:
 
-- The flag is the kebab-case name, ie `out_dir` ↔ `--out-dir`, and the snake_case spelling matches too.
-- `bool` → a flag (`--release`), `false` when absent. `Option<T>` → optional, `None` when absent. `Vec<T>` → repeatable (`--tag=a --tag=b`), empty when absent. Anything else is required: a missing one answers `400` naming the flag, and `--help` lists it as required.
+- A field name is snake case (`[a-z][a-z0-9]*(_[a-z0-9]+)*`), refused at declaration otherwise. Its flag is its underscores as hyphens, ie `out_dir` ↔ `--out-dir`, and the field name matches too.
+- A value is always `=`, never a space: `--port=80`. `--port 80` is the bare key `port` and the positional `80`. `--key:=json` passes typed JSON (`--extra:=5`, `--label:=null`), `--key:=` removes an optional field.
+- `bool` → a flag (`--release`, or `=true`/`=false`), `false` when absent. `Option<T>` → optional, `None` when absent. `Vec<T>` → repeatable (`--tag=a --tag=b`, or whole: `--tag=["a","b"]`), empty when absent, a request's first item starting a fresh list. Anything else is required: a missing one answers `400` naming the flag, and `--help` lists it as required. A repeated scalar is last wins.
 - A default that is not "absent" is the handler's: take `width: Option<u32>` and read `width.unwrap_or(1280)`. A bare `width: u32` makes the flag required.
 - A value parses through its type's `LiteralParser`, the same table markup attributes use, so a param is typed as what it is: `store: Option<StoreUri>`, `timeout: Duration`, `created: Timestamp`, a unit enum named by its variant, a numeric primitive, `String`/`SmolStr`.
-- A nested struct with no authored form flattens into its parent's flags, declared and parsed alike.
+- A nested struct is a dotted group, `--markdown.frontmatter=toml`, or its fields are the parent's own flags when marked `#[reflect(@ParamOptions::flatten())]`.
+- `#[param(short = 'f')]` (or `#[reflect(@ParamOptions::short('f'))]` on a group field) is an alias, `-f`, read in order with the long spelling.
 - A group needs no `Default` or `#[reflect(Default)]`, the read supplies every field.
 - No param takes a launch only knob's name (`--entry`, `--package`, `--required-features`, `--stage`, ..): the launch strips those from the request before the `CliServer` sees it, so the route tree refuses to build. The entry commands take `--entry-package` for this reason.
 - A markup-authored preset that flags override field by field is declared by hook and read with `apply_params`, which touches only the flags present: `#[component(on_add = RouteParams::declare::<Self, BuildWasm>)]`, then `cx.input.apply_params(&mut preset)?` (see `BuildWasmAction`).

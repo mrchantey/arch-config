@@ -1,5 +1,7 @@
 # beet's tofu work dir for the assets bucket (`just assets ..`)
 target/
+# beet's local PDS state
+/.beet/pds/
 .agents/*
 !.agents/skills
 # device handoffs, see the device-handoff skill
