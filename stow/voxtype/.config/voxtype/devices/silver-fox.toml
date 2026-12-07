@@ -1,7 +1,0 @@
-# silver-fox overrides, applied by scripts/voxtype-render-config.sh (dotted keys only).
-#
-# Measured 2026-11-24 on the 20W-capped A2000, 40 TTS clips, flash attention on and
-# context_window_optimization off (see config.toml), median / max seconds per clip:
-# small.en 1.1 / 1.6, large-v3-turbo 2.8 / 3.3, medium.en 3.0 / 4.7. All three made no
-# errors, so clean TTS says nothing about which copes best with a real voice.
-whisper.model = "small.en"
