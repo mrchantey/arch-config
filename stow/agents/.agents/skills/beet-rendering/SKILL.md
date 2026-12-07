@@ -18,13 +18,14 @@ The live reference is the bar. "Not broken" is not the bar. Find the gap between
 
 ## The loop
 
-The CLI binary renders one route to stdout and exits; the default binary serves the web on :8337. They are different feature sets, so each switch recompiles, batch all terminal checks, then all web checks.
+There is no compiled site to run: `site/` is the reference, a no-code entry the `beet` CLI serves, and one served process answers both targets, the request's `Accept` header choosing the renderer. Run everything from the checkout root.
 
 1. Change the page, widget, or rule.
-2. Routes changed? `cargo run -p rsx_site --no-default-features --features codegen`.
-3. **Terminal:** `cargo run -p rsx_site --features=cli -- <path> --accept=text/ansi-term` (strip escapes to read; true width via the PTY harness in `charcell.md`). This is the **unbounded stdout** render (auto-grows to content height), so anything keyed on the terminal *height* — viewport-fill (`min-height: 100vh`), footer-at-bottom — does **not** show here. Verify those in the **live TUI** (fixed-size `Buffer`): the `SiteHost` harness in `examples/rsx_site/tests/tui.rs` renders at a set viewport and exposes `frame()`. The sidebar is a no-code-only widget (`site/` via `SiteLayout`/`RouteSidebar`), absent from `rsx_site`.
-4. **Web:** `cargo run -p rsx_site` serves :8337, screenshot with `beet screenshot` (`webdriver.md`).
-5. **Tests:** `cargo test -p beet_ui --lib`, `cargo test -p rsx_site` (`--snap` to update snapshots).
+2. **Serve:** `cargo run -p beet-cli -- --entry=site serve --server=http` (:8337, `--port=` for another, `--watch` to pick up a save; stop it with `pkill -x beet`).
+3. **Terminal:** `curl -s -H 'Accept: text/ansi-term' localhost:8337/<path>`, read through the stripper in `charcell.md`. The width is the *server's* terminal, 80 columns when it has none, so another width is a server started under a PTY of that size (`charcell.md`). This is the **unbounded** render (auto-grows to content height), so anything keyed on the terminal *height* (viewport-fill `min-height: 100vh`, footer-at-bottom) does **not** show here. Verify those in the **live TUI** (fixed-size `Buffer`): `beet --entry=site serve --server=tui`, or in a test the `SiteHost` harness in `tests/beetmania_tui.rs`, which renders at a set viewport and exposes `frame()`.
+4. **Web:** the same server, `cargo run -p beet-cli -- screenshot http://localhost:8337/<path> --output=out.png` (`webdriver.md`).
+5. **Lint:** `cargo run -p beet-cli -- check site` after any change under `site/`.
+6. **Tests:** `cargo test -p beet_ui --lib` (`--snap` to update snapshots); the served site in a real browser is `tests/site_browser.rs`, its header carrying the command.
 
 ## Instrument to root cause
 

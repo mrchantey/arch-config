@@ -34,7 +34,7 @@ The terminal layout + paint engine, `crates/beet_ui/src/render/charcell`. Read t
 - **Adding `padding`/`display:block` to an inline element** changes its charcell box and can shift a whole subtree. Re-render the terminal after any such change, not just the web.
 - **A flex column clamps each item's cross size (width) to the container** (`resolve_line_sizes` in `flex.rs`). Items are measured at the unconstrained viewport, so without the clamp a column with `align-items: center` centres against a width wider than it has and overflows (the homepage-hero-past-the-sidebar bug). The main axis stays unclamped (height scrolls).
 - **The ratatui/ANSI paint drops colour alpha** (`color_to_ratatui` uses RGB only), so a *transparent* colour renders as **black**, not invisible. To reserve a border that should not show (eg equalising a filled button with an outlined one), colour it the same as the fill, not transparent.
-- **Default scheme is dark**, set by the layout (`rsx_site/src/layout.rs`), not the renderer: a non-html request gets `.dark-scheme` on `<body>` so a light `OnSurface` isn't invisible on a dark terminal. Transcluded `.md`/`Portal` content inherits this because the cascade and `resolve_styles` walk `RenderTreeQuery`, which crosses the transclusion boundary.
+- **Default scheme is dark**, set by the layout (`SiteLayout`, `crates/beet_router/src/router/site/site_layout.rs`), not the renderer: a non-html request gets `.dark-scheme` on `<body>` so a light `OnSurface` isn't invisible on a dark terminal. Transcluded `.md`/`Portal` content inherits this because the cascade and `resolve_styles` walk `RenderTreeQuery`, which crosses the transclusion boundary.
 - **A generated subtree spawned through `Commands` must be built as a template root** (`commands.spawn(..).insert_template(snippet)`, never `commands.spawn((.., snippet))`): only `build_root` resolves slots, so a bundle-spawned `<Button>` keeps its `SlotTarget` node, which the charcell prepare pass gives a zero-height box that still breaks block flow, a phantom blank row above every generated button. The HTML renderer hides it (the marker is transparent), so the tell is terminal-only. `ValueRebuild`, `SchemaRebuild` and the scene inspector all build their generations this way now.
 - **A tag-less node is laid out as an anonymous box** (`resolve_styles.rs` `LayoutBox`). It matches its nearest element's rules, so a text leaf is an anonymous flex item (only `display` and `white-space` are its own: never the element's `flex-basis`, which once laid a bare `<main>"Content"</main>` out 72 rows tall), and a wrapper that picks up its element's background (a layout `<Slot>` under the page body) stays in the flow as a layout twin: the element's container props (direction, `align-items: stretch`) but initial item props. Resetting a twin's container props shrank the app bar to its content.
 - **A width-gated rule makes every resize re-resolve the cascade**, seeded from the nearest nodes the cascade owns (an `Element`, `Classes` or `ElementStateMap`; `resolve_styles`). A bare buffer host or a text root carrying an authored `VisualStyle` is walked through, not resolved: the first `MediaQuery::MaxWidth` rule registered into a bare rule set used to clobber every authored style in the oneshot render tests.
@@ -43,7 +43,26 @@ The terminal layout + paint engine, `crates/beet_ui/src/render/charcell`. Read t
 
 ## Measure against a real terminal width
 
-Piping either target makes crossterm fall back to 80 cols and hides width behind escapes. Run the prebuilt binary under a PTY with a set winsize. Drop this in `/tmp/charcell.py`:
+A process with no terminal renders at 80 columns, and the escapes hide the width. A served page takes its width from the *server's* terminal, so serve under a PTY of the width under test and read the page through a stripper:
+
+```sh
+cargo build -p beet-cli
+script -qfc "stty cols 120 rows 40; target/debug/beet --entry=site serve --server=http --port=8350" /dev/null &
+curl -s -H 'Accept: text/ansi-term' localhost:8350/docs/design/counter | python3 /tmp/ansi_strip.py   # `width line` per row
+pkill -x beet
+```
+
+```python
+# /tmp/ansi_strip.py
+import re, sys, unicodedata
+txt = sys.stdin.read()
+txt = re.sub(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)", "", txt)  # OSC-8
+txt = re.sub(r"\x1b\[[0-9;?]*[ -/]*[@-~]", "", txt)             # CSI/SGR
+def w(s): return sum(2 if unicodedata.east_asian_width(c) in "WF" else (0 if unicodedata.combining(c) else 1) for c in s)
+for line in txt.split("\n"): print(f"{w(line):3} {line}")
+```
+
+A one-shot that prints and exits (`beet --help`, any `CliServer` command) runs under a PTY directly. Drop this in `/tmp/charcell.py`:
 
 ```python
 import os,sys,select,fcntl,termios,struct,re,unicodedata
@@ -71,10 +90,10 @@ else:
     sys.stdout.buffer.write(out)
 ```
 
-`cargo build -p rsx_site --features cli` then `COLS=50 python3 /tmp/charcell.py ~/.cargo_target/debug/rsx_site counter`. Run the binary directly (not `cargo run`). Stripped mode prints `width repr(line)` per row, so overflow is `awk '$1>50'`. Pass `--raw` to keep escapes, then grep SGR codes (`38;2;r;g;b` fg, `48;2;r;g;b` bg). Never eyeball widths from a truncated `repr(line[:N])`, strip escapes and print the full line.
+`cargo build -p beet-cli` then `COLS=50 python3 /tmp/charcell.py target/debug/beet --help`. Run the binary directly (not `cargo run`); the process's log lines share the PTY, so drop them (`grep -v 'DEBUG\|INFO'`) before measuring. Stripped mode prints `width repr(line)` per row, so overflow is `awk '$1>50'`. Pass `--raw` to keep escapes, then grep SGR codes (`38;2;r;g;b` fg, `48;2;r;g;b` bg). Never eyeball widths from a truncated `repr(line[:N])`, strip escapes and print the full line.
 
 ## Tests
 
 - `cargo test -p beet_ui --lib render::charcell` (snapshots; `--snap` to regenerate, then eyeball `.beet/snapshots/...`).
-- `cargo test -p rsx_site` for end-to-end prose.
+- `tests/beetmania_tui.rs` for a whole site in a fixed-size terminal (its `SiteHost` renders at a set viewport and exposes `frame()`).
 - Match a fix with a regression test asserting on cell state (`buffer.iter_cells()`, `cell.style.background`) or stripped output, not exact bytes.

@@ -1,6 +1,6 @@
 # No-code sites (pure `.bsx`/`.mdx`)
 
-A site can be authored entirely in markup — no crate, no `main.rs`, no codegen — and served by the prebuilt `beet` CLI (`beet --entry=<dir> serve`). `site/` is the real example; `examples/bsx_site/` is the small teaching one. The same parser, widget library, Material rule set, and multi-target renderer back it as a compiled site.
+A site can be authored entirely in markup — no crate, no `main.rs`, no codegen — and served by the prebuilt `beet` CLI (`beet --entry=<dir> serve`). `site/` is the real example; `examples/beetmania` is a smaller one. The same parser, widget library, Material rule set, and multi-target renderer back it as a compiled site.
 
 ## The host (`main.bsx`)
 A `<Router>` whose middleware/server attach as component spreads, then the site config as child tags. The whole site, declared in markup:
@@ -43,19 +43,19 @@ A `Layout` names a `.bsx` template or a rust `#[template]` registered by short t
 - The fragment parser had several gaps the typed/document path didn't (now fixed): unquoted `variant=ButtonVariant::X` / `bool=true` reach typed props via the value grammar; `class={["a","b"]}` list classes; insignificant inter-tag whitespace is dropped (else it paints blank charcell rows); `bx:style`/`bx:<event>` lower like the document parser. An inline class is content-addressed (collision-free across files), not span-addressed.
 
 ## Serving a no-code site (the dev loop)
-A served entry is a loadable scene; after a `beet_ui`/router change the cache goes stale and serving 404s. Refresh it:
+The entry compiles as it launches, so there is no cache to refresh by hand:
 ```
-cargo build -p beet-cli
-cargo run -p beet-cli --bin export_scenes && ~/.cargo_target/debug/beet load target/scenes/default-cli.json
-~/.cargo_target/debug/beet --entry=site serve --server=http --port=8339   # then git checkout .beet/scene.json
+cargo run -p beet-cli -- --entry=site serve --server=http            # :8337, `--port=` for another
+cargo run -p beet-cli -- --entry=site serve --server=http --watch    # a save reloads the page
+cargo run -p beet-cli -- check site                                  # lint without serving, exit 70 on an error-level diagnostic
 ```
-A `.bsx`/`.mdx`/`.md` edit needs a server RESTART (RoutesDir scans at startup). `beet check <site>` validates without serving (exit 70 on an error-level diagnostic). Serve with `--stage=prod` for `tests/site_browser.rs`: a dev server lists the unlisted docs. Restart with `pkill -x beet`, never `pkill -f "beet --entry"`, which matches and kills the calling shell.
+Serve with `--stage=prod` for `tests/site_browser.rs`: a dev server lists the unlisted docs. Restart with `pkill -x beet`, never `pkill -f "beet --entry"`, which matches and kills the calling shell.
 
 ## Page scripts
 A script that builds DOM clones `data-prototype` widgets the page renders inside a `class="hidden"` box (`<NumberField data-prototype="value" class="..."/>`, a template forwards extra attributes and merges `class`), so the script names no class and `beet check` sees every one (`site/routes/docs/design/logo.bsx`). A `<fieldset>` is `min-width: min-content` by default: give it `min-width=Rem(0.0)` or it overflows a phone.
 
-## Parity verification (matching a compiled reference)
-When a no-code site must match a compiled one (eg `examples/rsx_site`):
+## Parity verification (matching a reference)
+When a page must match a reference render (a golden screenshot, the previous site in `.agents/references/beet_old`):
 - **Web (pixel gate):** screenshot both, `compare -metric AE golden.png new.png null:` (0 = identical). Drive each diff to AE=0; reduce a diff to its ONE upstream cause (often a cascade across many routes — eg an incomplete sidebar subtree, a missing rule), fix the cause. `.agents/tmp/shot.cjs` shoots one URL.
 - **Terminal (charcell gate):** `Accept: text/ansi-term`, strip escapes, diff the stripped `.txt` (layout) — its own gate, different engine; a web fix can break it.
 - **Reference integrity:** a framework fix can change the COMPILED site's rendering too (the charcell whitespace/comment corrections did, on the terminal only). The golden snapshot then goes stale; re-capture it from the current reference (which the no-code site, using the same framework, matches). Re-verify the web is unchanged (rebuild the reference, re-diff vs golden — AE must stay 0).

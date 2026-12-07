@@ -1,6 +1,6 @@
 # Verifying the web target
 
-Two ways to a styled page: run the server (`cargo run -p rsx_site`, :8337) and hit the live URL, or render `--accept=text/html` to a file (the stylesheet inlines, so `file://` needs no server). The live server is best for interactive checks; a file is best for a frozen snapshot. All browser driving goes through the in-house webdriver (`beet_net::webdriver`): `chromedriver` and a chromium/chrome on PATH are the only dependencies.
+Two ways to a styled page: run the server (`cargo run -p beet-cli -- --entry=site serve --server=http`, :8337) and hit the live URL, or save a page to a file (`curl -s localhost:8337/<path> > page.html`; the stylesheet inlines, so `file://` needs no server). The live server is best for interactive checks; a file is best for a frozen snapshot. All browser driving goes through the in-house webdriver (`beet_net::webdriver`): `chromedriver` and a chromium/chrome on PATH are the only dependencies.
 
 ## Content first (cheap)
 
