@@ -1,7 +1,7 @@
 [stream-properties]
 Audio/Sink:node.name:auto_null={"channelVolumes":[1.000000, 1.000000], "mute":false, "channelMap":["FL", "FR"], "volume":1.000000}
 Input/Audio:application.name:PipeWire\sALSA\s\ovoxtype-vulkan\c={"channelVolumes":[1.000000, 1.000000], "mute":false, "channelMap":["FL", "FR"], "volume":1.000000}
-Output/Audio:application.name:Google\sChrome={"channelMap":["MONO"], "channelVolumes":[1.000000], "mute":false, "volume":1.000000}
+Output/Audio:application.name:Google\sChrome={"channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000], "mute":false, "volume":1.000000}
 Output/Audio:application.name:Chromium={"volume":1.000000, "channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000]}
 Output/Audio:application.id:mpv={"volume":1.000000, "channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000]}
 Input/Audio:application.name:Google\sChrome\sinput={"volume":1.000000, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000], "mute":false}
