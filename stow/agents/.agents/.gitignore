@@ -13,3 +13,5 @@ skills/omarchy
 skills/diagnose-crash
 # Claude Code's claude.ai skill sync, written through the ~/.claude/skills link.
 skills/synced/
+# Local trash for removed skills.
+skills/.trash/

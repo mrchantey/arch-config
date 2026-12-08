@@ -22,3 +22,4 @@ Input/Audio:application.name:agc={"volume":1.000000, "mute":false, "channelVolum
 Output/Audio:application.name:agc={"volume":1.000000, "mute":false, "channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"]}
 Output/Audio:application.name:FMOD={"volume":1.000000, "mute":false, "channelVolumes":[1.000000, 1.000000]}
 Output/Audio:application.name:FMOD\sEx\sApp={"volume":1.000000, "mute":false, "channelVolumes":[1.000000, 1.000000]}
+Input/Audio:application.name:PipeWire\sALSA\s\oclaude\c={"volume":1.000000, "channelVolumes":[1.000000, 1.000000], "mute":false}
