@@ -605,6 +605,7 @@ stow-symlinks-init:
 stow-nautilus:
 	stow --no-folding -d stow -vt ~ nautilus
 
+
 stow-symlinks: stow-nautilus
 	# Keep ~/.thunderbird real so generated profiles and passwords never land in git.
 	python3 scripts/thunderbird.py prepare
@@ -644,9 +645,9 @@ stow-symlinks: stow-nautilus
 	# one is safe to commit because it is age-sealed.
 	mkdir -p ~/.config/beet
 	chmod 700 ~/.config/beet
-	# and ~/.codex: the agents package stows only AGENTS.md into it, so folded,
-	# `codex login` would write its auth.json, and every session, into the repo
-	mkdir -p ~/.codex
+	# Keep Codex credentials, sessions, and local rules outside the repo.
+	test ! -L ~/.codex && test ! -L ~/.codex/rules && mkdir -p ~/.codex/rules
+
 	# omarchy's installer pre-creates ~/.agents/skills as a REAL dir (and drops its
 	# skill symlinks in it), which blocks stow from folding skills/ -- so new skills
 	# created under ~/.agents/skills would be untracked real dirs. Fold it ourselves:

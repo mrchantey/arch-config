@@ -8,7 +8,7 @@ Every agent reads `.agents/AGENTS.md`, stowed to `~/.agents/AGENTS.md`, which is
 
 ## Codex settings
 
-This package also stows `~/.codex/config.toml` and `~/.codex/rules/default.rules`. `just stow-symlinks` moves any existing regular files at those paths to `.pre-stow` backups before linking. Both `~/.codex` and `~/.codex/rules` stay real directories, so login credentials, sessions, and other rules stay local. Codex can write through the config symlink, so a settings change made in Codex can show up in git. Keep secrets out of the shared settings.
+This package also stows `~/.codex/config.toml` and `~/.codex/rules/default.rules`. `just stow-symlinks` does not replace existing regular files, so move them aside once before adopting the shared settings. Both `~/.codex` and `~/.codex/rules` stay real directories, so login credentials, sessions, and other rules stay local. Codex can write through the config symlink, so a settings change made in Codex can show up in git. Keep secrets out of the shared settings.
 
 ## Skills
 

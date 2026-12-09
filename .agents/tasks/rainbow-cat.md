@@ -18,8 +18,10 @@ Verify: `DISABLE_TELEMETRY=1 skills --version` installs the CLI on first use and
 
 ## 2026-12-09 shared Codex settings (from silver-fox)
 
-Codex's config and default command rules now live in the [agents stow package](../../stow/agents/README.md). Any previous regular files are saved next to their original paths with a `.pre-stow` suffix.
+Codex's config and default command rules now live in the [agents stow package](../../stow/agents/README.md). If the automatic relink during `git-sync` stops on either of these files, run this one-time migration before retrying it.
 
-- [ ] `just stow-symlinks`, backs up existing settings and links the shared files.
+- [ ] `if [ -f ~/.codex/config.toml ] && [ ! -L ~/.codex/config.toml ]; then mv --backup=numbered -T -- ~/.codex/config.toml ~/.codex/config.toml.pre-stow; fi`, backs up the local config if it is a regular file.
+- [ ] `if [ -f ~/.codex/rules/default.rules ] && [ ! -L ~/.codex/rules/default.rules ]; then mv --backup=numbered -T -- ~/.codex/rules/default.rules ~/.codex/rules/default.rules.pre-stow; fi`, backs up the local rules if they are a regular file.
+- [ ] `just stow-symlinks`, links the shared settings.
 
 Verify: `readlink -f ~/.codex/config.toml ~/.codex/rules/default.rules` resolves both files into `stow/agents/.codex`, and `codex features list` loads the config.
