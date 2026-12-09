@@ -1,0 +1,8 @@
+# Keep Codex credentials, sessions, and generated state out of git.
+/*
+!/.gitignore
+!/AGENTS.md
+!/config.toml
+!/rules/
+/rules/*
+!/rules/default.rules

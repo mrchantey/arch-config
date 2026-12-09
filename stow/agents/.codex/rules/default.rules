@@ -1,0 +1,1 @@
+prefix_rule(pattern=["mkdir", "-p", ".agents/plans"], decision="allow")

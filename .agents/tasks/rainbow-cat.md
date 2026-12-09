@@ -15,3 +15,11 @@ Fresh installs now get the `skills` CLI through `just install-mise-tools`, see [
 - [ ] `omarchy-mise-install npm:skills skills`, adds the wrapper without rerunning the other runtime setup.
 
 Verify: `DISABLE_TELEMETRY=1 skills --version` installs the CLI on first use and prints its version.
+
+## 2026-12-09 shared Codex settings (from silver-fox)
+
+Codex's config and default command rules now live in the [agents stow package](../../stow/agents/README.md). Any previous regular files are saved next to their original paths with a `.pre-stow` suffix.
+
+- [ ] `just stow-symlinks`, backs up existing settings and links the shared files.
+
+Verify: `readlink -f ~/.codex/config.toml ~/.codex/rules/default.rules` resolves both files into `stow/agents/.codex`, and `codex features list` loads the config.

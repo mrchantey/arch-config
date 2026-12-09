@@ -4,7 +4,11 @@ Global instructions and user skills for every agent runtime on the machine. Stow
 
 ## One set of instructions
 
-Every agent reads `.agents/AGENTS.md`, stowed to `~/.agents/AGENTS.md`, which is where Zed reads it. Claude Code and Codex each insist on their own path, so this package also stows `.claude/CLAUDE.md` and `.codex/AGENTS.md` as links back to it. Edit the one file; never give a tool its own copy. `just stow-symlinks` keeps `~/.codex` a real dir before stowing, since folded it would take `codex login`'s `auth.json` into the repo.
+Every agent reads `.agents/AGENTS.md`, stowed to `~/.agents/AGENTS.md`, which is where Zed reads it. Claude Code and Codex each insist on their own path, so this package also stows `.claude/CLAUDE.md` and `.codex/AGENTS.md` as links back to it. Edit the one file; never give a tool its own copy.
+
+## Codex settings
+
+This package also stows `~/.codex/config.toml` and `~/.codex/rules/default.rules`. `just stow-symlinks` moves any existing regular files at those paths to `.pre-stow` backups before linking. Both `~/.codex` and `~/.codex/rules` stay real directories, so login credentials, sessions, and other rules stay local. Codex can write through the config symlink, so a settings change made in Codex can show up in git. Keep secrets out of the shared settings.
 
 ## Skills
 
