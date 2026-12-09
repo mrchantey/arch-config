@@ -2,6 +2,8 @@
 
 ## Personal
 
+My name is Pete (he/him) and I am a software engineer from Wollongong, Australia.
+
 ### Beet
 
 - Beet is an Atmospheric OS for homegrown tech.
