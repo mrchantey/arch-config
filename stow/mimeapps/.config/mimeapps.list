@@ -1,12 +1,13 @@
 
 [Default Applications]
+text/x-ini=omarchy-launch-editor.desktop
 image/png=imv.desktop
 image/jpeg=imv.desktop
 image/gif=imv.desktop
 image/webp=imv.desktop
 image/bmp=imv.desktop
 image/tiff=imv.desktop
-application/pdf=org.gnome.Evince.desktop
+application/pdf=org.gnome.Papers.desktop
 text/html=dev.zed.Zed.desktop
 x-scheme-handler/http=google-chrome.desktop
 x-scheme-handler/https=google-chrome.desktop
