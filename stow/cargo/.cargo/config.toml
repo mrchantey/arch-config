@@ -1,6 +1,5 @@
 [build]
-# Per invocation, not per machine. Use cargo-queue to serialize heavy builds.
-jobs = 6
+
 # Cargo's default dev/test profiles use incremental state for local crates.
 # sccache passes those through and still caches non-incremental dependencies.
 rustc-wrapper = "sccache"
