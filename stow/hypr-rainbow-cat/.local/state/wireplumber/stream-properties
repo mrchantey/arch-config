@@ -1,5 +1,5 @@
 [stream-properties]
-Output/Audio:application.name:Google\sChrome={"channelMap":["FL", "FR"], "mute":false, "volume":1.000000, "channelVolumes":[0.195098, 0.195098]}
+Output/Audio:application.name:Google\sChrome={"channelMap":["FL", "FR"], "volume":1.000000, "mute":false, "channelVolumes":[0.195098, 0.195098]}
 Audio/Sink:node.name:auto_null={"volume":1.000000, "channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000]}
 Output/Audio:application.name:PipeWire\sALSA\s\oweb_asset\c={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false, "channelMap":[]}
 Input/Audio:media.role:Production={"mute":false, "channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"], "volume":1.000000}
