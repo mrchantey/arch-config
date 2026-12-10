@@ -1,33 +1,19 @@
-# note: mold and clang must be installed:
-# pacman -S install mold clang
-
 [build]
-jobs = 10
-# Shared compilation cache across all projects and git worktrees. Upstream deps
-# (built once, eg bevy at opt-level 3) become cache hits everywhere instead of
-# being recompiled per worktree; changed workspace crates miss and build into
-# each worktree's own local ./target, so agents never clobber each other.
-# Requires sccache on PATH (cargo binstall sccache) and incremental disabled —
-# sccache and incremental compilation are mutually exclusive.
+# Per invocation, not per machine. Use cargo-queue to serialize heavy builds.
+jobs = 6
+# Cargo's default dev/test profiles use incremental state for local crates.
+# sccache passes those through and still caches non-incremental dependencies.
 rustc-wrapper = "sccache"
-incremental = false
 
-# ie ms surface wsl
+[env]
+# Keep compiler children at the caller's priority, not the cache daemon's.
+SCCACHE_CLIENT_SIDE = "1"
+
+# x86-64 Linux uses Rust's bundled LLD, the default since Rust 1.90.
+# ARM Linux (eg Surface WSL) still uses clang and mold.
 [target.aarch64-unknown-linux-gnu]
 linker = "clang"
-rustflags = [
-  "-C", "link-arg=-fuse-ld=/usr/bin/mold",
-  # "-C", "link-arg=-Wl,--thread-count=4",
-  # "-C", "codegen-units=4",
-]
-
-[target.x86_64-unknown-linux-gnu]
-linker = "clang"
-rustflags = [
-  "-C", "link-arg=-fuse-ld=/usr/bin/mold",
-  # "-C", "link-arg=-Wl,--thread-count=4",
-  # "-C", "codegen-units=4",
-]
+rustflags = ["-C", "link-arg=-fuse-ld=/usr/bin/mold"]
 
 [target.aarch64-pc-windows-msvc]
 linker = "rust-lld.exe"

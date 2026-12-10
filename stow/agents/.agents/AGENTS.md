@@ -42,6 +42,7 @@ My name is Pete (he/him) and I am a software engineer from Wollongong, Australia
 - Be fearless pushing changes upstream and generalizing patterns. If a type would always be used with another, wire it directly (`#[require(BazzAction)]` on `Bazz`, then `<Bazz/>`) and massage it into `Reflect` rather than wrapping it in a `BazzTemplate`.
 - Do not create non-doc examples without being explicitly asked.
 - Always check diagnostics for compile errors before trying to run commands.
+- When `cargo-queue` is available, use it instead of `cargo` for heavy Rust builds and tests on the shared machine. Queue the build, not a long-running `cargo run`.
 - We do not use `tokio`, always the `async-` equivalents, ie `async-io`, `async-task`.
 
 ## Memory

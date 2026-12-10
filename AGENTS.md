@@ -25,7 +25,7 @@ Read the entry before touching its subject.
 - Workspace sync, or any bind or rule that names a workspace: header of `stow/hypr/.config/hypr/workspaces.lua`
 - Bar workspace labels: `stow/omarchy/.config/omarchy/plugins/pete.workspaces/README.md`
 - Bar, launcher, notifications, idle and lock (one Quickshell process), `shell.json`, logind drop-ins: `files/README.md`
-- Runtimes, CLI tools, PATH, uv: `docs/dev-tooling.md`
+- Runtimes, CLI tools, PATH, uv, Rust build queue: `docs/dev-tooling.md`
 - Removing Omarchy's preinstalled apps, launchers and agent wrappers: header of `scripts/remove-preinstalls.sh`
 - Global agent instructions and user skills: `stow/agents/README.md`
 - Dictation, transcription, TTS and sharing the GPU between them: `docs/transcription.md`

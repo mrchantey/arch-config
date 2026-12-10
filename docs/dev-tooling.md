@@ -18,3 +18,9 @@ Our additions live in `just install-mise-tools`, including the node/deno/zig/pyt
 PATH is assembled by `/usr/share/omarchy/default/bash/env-bootstrap`, which appends `~/.local/share/mise/shims` then `~/.local/bin`; `default/bash/init` adds `mise activate bash` for interactive shells, and a `PATH` line in `/etc/security/pam_env.conf` covers `ssh host cmd`, which runs no shell setup at all. Because that all happens outside `.bashrc`, anything prepended in `stow/bashrc/.bashrc` wins over mise for terminals only, and GUI-launched apps keep getting the mise version. That split is exactly what removing Vite+ fixed, so think twice before putting another runtime ahead of the shims there.
 
 Updates flow through `omarchy update`, which calls `omarchy-update-mise` (`MISE_MINIMUM_RELEASE_AGE=0 mise up`). The `mup` alias is the same thing by hand.
+
+## Rust builds across worktrees
+
+`cargo-queue` takes normal Cargo arguments, eg `cargo-queue test -p beet_core --lib` or `cargo-queue +nightly build -p beet-cli`. It runs one queued command per user on the machine, at lower CPU priority, and releases the lock when the command exits. Plain `cargo` bypasses the queue, so metadata and quick checks need not wait. The lock covers the entire command, including test execution. For a server or another long-lived app, queue the build and launch the binary separately.
+
+[`stow/cargo/.cargo/config.toml`](../stow/cargo/.cargo/config.toml) sets the per-build job limit and linker. Worktrees retain separate build directories and incremental state for their local dev/test crates. Non-incremental compiler invocations share the disk cache from [`stow/bashrc/.bashrc`](../stow/bashrc/.bashrc), not a Cargo target directory.

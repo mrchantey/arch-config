@@ -25,11 +25,18 @@ init:
 	install-mise-tools	\
 	init-user					\
 	install-rust			\
+	install-cargo-queue	\
 	install-transcribe	\
 	install-transcribe-file	\
 	install-tts				\
 	install-cursor-theme
 	chmod +x scripts/*/startup.sh
+
+# Put the cross-worktree build queue on PATH without replacing Cargo.
+install-cargo-queue:
+	chmod +x scripts/cargo-queue.sh
+	mkdir -p ~/.local/bin
+	ln -sfnT "{{ justfile_directory() }}/scripts/cargo-queue.sh" ~/.local/bin/cargo-queue
 
 # symlink the audio capture+transcribe helper onto PATH (~/.local/bin is on PATH).
 # usage from any terminal: `transcribe [name]` -> name.wav + name.txt (default: out)
@@ -325,7 +332,7 @@ install-rust:
 	rustup cargo-binstall
 	# bevy dependencies https://github.com/bevyengine/bevy/blob/latest/docs/linux_dependencies.md#arch--manjaro
 	sudo pacman -S --noconfirm --needed \
-	mold libx11 pkgconf alsa-lib pipewire-alsa
+	clang mold libx11 pkgconf alsa-lib pipewire-alsa
 	# init stable
 	rustup default stable
 	# init nightly
@@ -335,6 +342,7 @@ install-rust:
 	# a bare-metal target with prebuilt core, beet's `check-embedded` compiles its
 	# embedded feature set for it without the esp toolchain
 	rustup target add thumbv7em-none-eabihf
+	just install-sccache
 	# cargo-zigbuild links against the zig that install-mise-tools puts on PATH
 	cargo binstall --no-confirm \
 	cargo-edit 									\
@@ -343,7 +351,6 @@ install-rust:
 	cargo-lambda 								\
 	cargo-watch 								\
 	cargo-zigbuild							\
-	sccache											\
 	worker-build								\
 	wasm-opt
 	cargo binstall --no-confirm \
@@ -363,6 +370,10 @@ install-rust:
 	sudo udevadm control --reload
 	sudo udevadm trigger
 	@echo "PASS install-rust"
+
+# Use the upstream binary rather than bootstrapping a cache by compiling it.
+install-sccache:
+	cargo binstall --no-confirm --strategies crate-meta-data 'sccache@>=0.21.0'
 
 install-user-apps-init:
 	@echo "INIT install-user-apps"
