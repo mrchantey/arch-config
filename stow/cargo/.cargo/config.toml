@@ -1,4 +1,6 @@
 [build]
+# Per-build job cap to reduce contention with the desktop and Voxtype.
+jobs = 11
 
 # Cargo's default dev/test profiles use incremental state for local crates.
 # sccache passes those through and still caches non-incremental dependencies.
