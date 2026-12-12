@@ -4,14 +4,17 @@ The shape every phased plan shares. The author writes it (`phased-plan-author`) 
 
 ## Where things live
 
-Every plan file lives in the integration checkout's `.agents/`, the first entry of `git worktree list`. `.agents/` is gitignored, so nothing in it travels by a merge: every worktree reads and writes these files there, by absolute path, never from a copy.
+Every plan file lives in the integration checkout's `.agents/`, the first entry of `git worktree list`. `.agents/` is gitignored, so nothing in it travels by a merge. Each worktree's `.agents/` links to it entry by entry (`worktree-provision`), all but `skills` and `tmp`, so `.agents/plans/..` names the one copy from any tree.
 
-- `plans/<plan>.md`, the plan.
-- `plans/<plan>-design.md`, its design decisions, when it has any, cited as "`<plan>` design item N".
-- `reports/<plan>.md`, its record.
-- `plans/ledger.md`, the handoffs between plans.
+A plan is a folder named for it, in one of three places by its state:
 
-Each file has one writer, the agent running its plan. Every other agent reads it.
+- `plans/queue/<plan>/`, written and not started.
+- `plans/current/<plan>/`, being run.
+- `plans/done/<plan>/`, its last phase landed.
+
+The folder holds `index.md` (the plan), `record.md` (its record) and whatever else is the plan's own: `design.md` (its design decisions, cited as "`<plan>` design item N"), `schemas/`, `scripts/` (tools its phases rerun, which never live in one tree's tmp), `archive/` (plans it replaced). The folder moves whole between the three, so a plan is cited by its name (`the atmospheric-os plan`, `atmospheric-os item 12`) and its own files relative to its folder, never by a path that names its state. `plans/ledger.md` holds the handoffs between plans, and `reports/` the history no plan owns.
+
+Each file has one writer, the agent running its plan. Every other agent reads it. A plan never names a worktree: any tree runs any plan.
 
 ## Sections
 
@@ -36,9 +39,12 @@ Next is replaced after every phase, never appended to, and fits on one screen:
 Model: Opus
 Effort: High
 Phase: 13.4 (build), patches read, written and reviewed as text
+Running in: none
 Waiting:
 - 8 on Bluesky's hosted spaces, check: an authenticated `getSpace` on the test account answers 200
 - 20 on `workers-deploy` phase 5.2 landed in main
+Operator:
+- Sign the four test accounts in once on this machine
 Questions:
 1. Does a discard by target cover moved patches?
 	- a) yes, by the target's current address
@@ -47,8 +53,11 @@ Last landed: 19.1 on 2026-12-12 (record, phase 19.1)
 ```
 
 - **Phase** is the one running, or the next to run.
+- **Running in** claims the plan for one worktree while a phase runs (`Running in: wt2`), set when a phase starts and back to `none` when it stops, so two trees never run one plan.
 - **Waiting** names each blocked phase with a check an agent can run. Another plan's phase is checked against main (`phased-plan-execute`, "Gates"), never by a date or another plan's Next.
+- **Operator** lists what waits on the operator's own hands (a sign-in, a deploy's go-ahead), each with where it is recorded.
 - **Questions** are for the operator, numbered, their options lettered, a) taken if no answer comes.
+- **Review**, only when the operator waived the review stop for some phases, names them, who waived it and when (`Review: Pete waived the stop for phases 1 to 5 on 2026-12-12`).
 - **Last landed** points at the record and says nothing more.
 
 What landed, what changed on the way and what it taught is the record's. A Next that has grown past a screen has a history in it: move it to the record.

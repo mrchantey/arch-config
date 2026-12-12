@@ -7,6 +7,10 @@ description: Write, split or restructure a phased plan in .agents/plans, for lon
 
 A plan sequences work for agents running for a long time unwatched, each phase started cold. Every item must be executable from the plan, the docs it cites and the tree. The shape every plan shares, which the executing agent reads too, is [anatomy.md](anatomy.md).
 
+## Where it goes
+
+A new plan is a folder, `.agents/plans/queue/<plan>/index.md`, with an empty `record.md` beside it ([anatomy.md](anatomy.md), "Where things live"). Name it for what it delivers, never for a tree or a catch-all (`misc`). A plan about to run at once goes straight to `plans/current/`.
+
 ## The task is enormous, and every item is required
 
 State it in the plan's introduction. Every numbered item in every phase is a requirement: none is optional, and a phase is complete only when each item is done, tested and recorded. There is no limit on time, tokens or sub-agents, and wide mechanical work (sweeping markup, renames, porting tests, surveying call sites) is fanned out to sub-agents with disjoint write scopes, the phase's own agent owning and verifying the result. The agent stops only for a real prerequisite or a decision the plan cannot make, records the blocker and never marks deferred work complete.
@@ -36,7 +40,7 @@ Plans run at once in separate worktrees and meet only in main, so a dependency b
 - **Split vertically.** Give a plan whole features, from mechanism to its consumers. Never one layer of a mechanism in one plan and the next layer in another: that makes a chain alternating between plans, every step a wait.
 - **Before writing a cross-plan dependency**, ask whether the waiting plan should own the item instead. A test of a feature belongs with whoever builds the feature.
 - **When one is unavoidable**, the waiting phase names the other plan's phase, and the waiting plan orders its own work so something independent runs meanwhile.
-- No plan owns files. Two plans touching one file is resolved by small, frequent landings (`phased-plan-execute`), never by ownership rules.
+- No plan owns files, and no plan names a worktree: any tree runs any plan. Two plans touching one file is resolved by small, frequent landings (`phased-plan-execute`), never by ownership rules.
 
 ## After writing
 

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# provision.sh N: make wt1 to wtN exist beside the integration checkout, each linking
+# the integration checkout's shared .agents entries, and remove any wtM above N.
+# Idempotent: a second run changes nothing. Refuses, changing nothing for that tree,
+# where a change could lose work.
+set -euo pipefail
+
+count=${1:-}
+[[ "$count" =~ ^[0-9]+$ ]] || { echo "usage: provision.sh N" >&2; exit 1; }
+
+integration=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+branch=$(git -C "$integration" symbolic-ref --short HEAD)
+root="$(dirname "$integration")/worktrees/$(basename "$integration")"
+shared="$integration/.agents"
+status=0
+refuse() { echo "provision: $*" >&2; status=1; }
+running_in() {
+	local cwd
+	for proc in /proc/[0-9]*; do
+		cwd=$(readlink "$proc/cwd" 2>/dev/null) || continue
+		[[ "$cwd" == "$1" || "$cwd" == "$1/"* ]] && return 0
+	done
+	return 1
+}
+
+# every top-level entry of the integration checkout's .agents but the tracked skills
+# and each tree's own tmp
+links=()
+for entry in "$shared"/* "$shared"/.[!.]*; do
+	[[ -e "$entry" ]] || continue
+	name=$(basename "$entry")
+	[[ "$name" == skills || "$name" == tmp ]] || links+=("$name")
+done
+
+registered=$(git -C "$integration" worktree list --porcelain | awk '/^worktree /{print $2}')
+
+for ((i = 1; i <= count; i++)); do
+	tree="$root/wt$i"
+	if ! grep -qxF "$tree" <<<"$registered"; then
+		if [[ -e "$tree" ]]; then
+			refuse "$tree exists but is not a worktree of $integration"
+			continue
+		fi
+		git -C "$integration" worktree add --quiet --detach "$tree" "$branch"
+		echo "provision: added $tree"
+	fi
+	mkdir -p "$tree/.agents/tmp"
+	for name in "${links[@]}"; do
+		link="$tree/.agents/$name"
+		if [[ -L "$link" ]]; then
+			[[ "$(readlink "$link")" == "$shared/$name" ]] && continue
+			ln -sfn "$shared/$name" "$link"
+		elif [[ -e "$link" ]]; then
+			refuse "$link is a real file or folder, move it into $shared first"
+			continue
+		else
+			ln -s "$shared/$name" "$link"
+		fi
+		echo "provision: linked $link"
+	done
+	# links to entries the integration checkout no longer has
+	for link in "$tree/.agents"/*; do
+		if [[ -L "$link" && "$(readlink "$link")" == "$shared/"* && ! -e "$link" ]]; then
+			rm "$link"
+			echo "provision: unlinked $link"
+		fi
+	done
+done
+
+# numbered trees above the count
+while read -r tree; do
+	number=${tree##*/wt}
+	[[ "$tree" == "$root/wt$number" && "$number" =~ ^[0-9]+$ && "$number" -gt "$count" ]] || continue
+	if [[ -n "$(git -C "$tree" status --porcelain)" ]]; then
+		refuse "$tree has uncommitted changes, kept"
+	elif ! git -C "$tree" merge-base --is-ancestor HEAD "$branch"; then
+		refuse "$tree has commits $branch lacks, kept"
+	elif running_in "$tree"; then
+		refuse "$tree has a process running in it, kept"
+	else
+		git -C "$integration" worktree remove "$tree"
+		echo "provision: removed $tree"
+	fi
+done <<<"$registered"
+
+exit $status

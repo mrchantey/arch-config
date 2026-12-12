@@ -1,6 +1,6 @@
 ---
 name: phased-plan-execute
-description: Run a phased plan from .agents/plans in a numbered worktree, one phase at a time, stopping for the operator's review, then committing the phase and landing it on main by a rebase, test and fast-forward loop. Use when told to run, continue or execute a plan or phase, or to sync or land a reviewed phase. Writing a plan is phased-plan-author.
+description: Run a phased plan from .agents/plans in a numbered worktree, one phase at a time, stopping for the operator's review, then committing the phase and landing it on main and its upstream by a rebase, test and push loop. Use when told to run, continue or execute a plan or phase, or to sync or land a reviewed phase. Writing a plan is phased-plan-author.
 ---
 
 # Phased plan: executing
@@ -10,8 +10,13 @@ The plan's shape (Next, items, debts, the record, the ledger) is [anatomy.md](..
 ## The trees
 
 - **The integration checkout** is the first entry of `git worktree list`, holding `main`. It only receives landings: no agent works in it, ever, and its working tree stays clean, since a landing fast-forwards it.
+- **Main is its upstream's.** Every read of main pulls from upstream first, and every landing pushes upstream before main moves, both through `integrate.sh`, so main is never ahead of upstream.
 - **Work runs in a numbered worktree**, `wt1`, `wt2`, .., on a detached HEAD. A worktree has no domain and a plan owns no files: a worktree runs whichever plan it is handed, and plans meet only in main.
-- **The plan, its record and the ledger** live in the integration checkout's `.agents/`, read and written there by absolute path.
+- **The plan, its record and the ledger** live in the integration checkout's `.agents/`, which each worktree's `.agents/` links to, so `.agents/plans/..` is the one copy from any tree. A tree missing its links is provisioned by `worktree-provision`.
+
+## Finding the plan
+
+"Execute the next phase of `document-tools`" names a plan: its folder is `.agents/plans/current/document-tools/`, the plan `index.md` in it. A plan found under `plans/queue/` instead is starting: move its folder to `plans/current/` first. A plan's own files are cited relative to its folder.
 
 ## A phase
 
@@ -24,26 +29,26 @@ flowchart TD
   rebase --> test[test what the change reaches]
   test -->|trivial failure| fix[fix and commit] --> test
   test -->|controversial| ask[stop and ask]
-  test -->|green| land{land.sh}
+  test -->|green| land{integrate.sh land}
   land -->|main moved| rebase
   land -->|landed| start
 ```
 
-1. **Start from main.** `git checkout --detach main`, the previous phase having landed. Read the plan's Next and the phase, fold the ledger's open handoffs to this plan into its Debts or phases (marking each taken), and check every gate (below).
+1. **Start from main.** `integrate.sh pull`, then `git checkout --detach main`, the previous phase having landed. Read the plan's Next and the phase. If Next's `Running in` names another tree, stop and say so; otherwise set it to this tree (`wt2`). Then fold the ledger's open handoffs to this plan into its Debts or phases (marking each taken), and check every gate (below).
 2. **Do every item.** Test as you go, the crates you change.
-3. **Stop for review.** Leave the phase unstaged, write its record and update Next and Completed, then stop with a short summary and any questions. Every phase stops here, `build` included, so the operator's changes are in the tree before the landing test runs.
+3. **Stop for review.** Leave the phase unstaged, write its record, update Next (`Running in: none`) and Completed, then stop with a short summary and any questions. Every phase stops here, `build` included, so the operator's changes are in the tree before the landing test runs, unless Next's `Review` line names the phase as waived by the operator: then go straight to 4, as if given the go.
 4. **Commit, on the operator's go** ("sync", "land", "commit"). One commit for the phase (Commits, below).
 5. **Land.** The loop below, with no further review unless something controversial comes up.
-6. **Next phase**, from step 1.
+6. **Next phase**, from step 1. When the plan's last phase lands, its folder moves to `plans/done/`.
 
 ## Landing
 
 Note `base=$(git rev-parse main)`, then:
 
-1. **Rebase.** `git rebase main`. A conflict with another plan's commit is resolved by reading its `Phase:` trailer and that plan's record for what it meant, keeping both intents.
+1. **Rebase.** `integrate.sh pull`, then `git rebase main`. A conflict with another plan's commit is resolved by reading its `Phase:` trailer and that plan's record for what it meant, keeping both intents.
 2. **Test.** The first time, the phase's Green line, scoped to `affected.py`'s crates (this phase's change on today's main). After a rebase over a main that moved, only `affected.py --since $base`: the crates both the incoming change and this phase reach, the only place their tests can see the two meet. Then `base=$(git rev-parse main)` again.
 3. **Fix.** A trivial failure is fixed, committed as its own `fix` commit with the same trailer, and the loop goes on with no review. A controversial one stops: leave the fix unstaged, say what broke and what you propose, and wait.
-4. **Land.** `land.sh`: exit 0 is landed, exit 3 is main moved since the rebase, so go to step 1. Anything else is a refusal to relay as is.
+4. **Land.** `integrate.sh land`: it pulls, pushes this HEAD upstream, then fast-forwards main. Exit 0 is landed, exit 3 is main or upstream moved since the rebase, so go to step 1. Anything else is a refusal (a dirty checkout, a main upstream lacks, a push credential) to relay as is.
 
 **Trivial**, fixed without review: a call site following a rename or signature change either side made, a missing import or feature flag, a snapshot whose diff is fully explained by a commit now in main, formatting, a conflict where both sides' intents survive whole.
 
@@ -51,7 +56,7 @@ Note `base=$(git rev-parse main)`, then:
 
 ## Gates
 
-A phase waiting on another plan's phase may start once that phase is in main:
+A phase waiting on another plan's phase may start once that phase is in main, after `integrate.sh pull`:
 
 ```sh
 git log main --format=%h --grep='^Phase: atmospheric-os 19.1$'
@@ -78,5 +83,5 @@ Phase: atmospheric-os 19.1
 ## Never
 
 - Work, stash, reset or build in the integration checkout.
-- Land without `land.sh`, push to a remote, force a ref or rewrite main.
+- Land or push without `integrate.sh`, force a ref, or rewrite main or its upstream.
 - Commit before the operator's go on a phase, or land a controversial fix unreviewed.
