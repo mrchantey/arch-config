@@ -17,6 +17,11 @@
   "enabledPlugins": {
     "agents-md@builtin": true
   },
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": { "instructionFiles": "claude-md-and-agents-md" }
+    }
+  },
   "effortLevel": "low",
   "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,

@@ -4,7 +4,9 @@ Global instructions and user skills for every agent runtime on the machine. Stow
 
 ## One set of instructions
 
-Every agent reads `.agents/AGENTS.md`, stowed to `~/.agents/AGENTS.md`, which is where Zed reads it. Claude Code and Codex each insist on their own path, so this package also stows `.claude/CLAUDE.md` and `.codex/AGENTS.md` as links back to it. Edit the one file; never give a tool its own copy.
+Global instructions live in `.agents/AGENTS.md`, stowed to `~/.agents/AGENTS.md` for Zed. Claude Code and Codex read the same file through `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` respectively. Claude Code's native `AGENTS.md` support is for project instructions, not a replacement for that global link.
+
+[Claude Code v2.1.277 or later reads project `AGENTS.md` directly](https://code.claude.com/docs/en/memory#agents-md), so this repo has no root `CLAUDE.md` shim. The stowed [Claude Code settings](../claude/.claude/settings.json) select `claude-md-and-agents-md` so a `CLAUDE.local.md` or ancestor `CLAUDE.md` does not suppress `AGENTS.md`.
 
 ## Codex settings
 
