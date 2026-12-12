@@ -23,13 +23,15 @@ running_in() {
 	return 1
 }
 
-# every top-level entry of the integration checkout's .agents but the tracked skills
-# and each tree's own tmp
+# every gitignored top-level entry of the integration checkout's .agents but each
+# tree's own tmp; a tracked one (skills, tasks) every tree has by git
 links=()
 for entry in "$shared"/* "$shared"/.[!.]*; do
 	[[ -e "$entry" ]] || continue
 	name=$(basename "$entry")
-	[[ "$name" == skills || "$name" == tmp ]] || links+=("$name")
+	if [[ "$name" != tmp ]] && git -C "$integration" check-ignore -q ".agents/$name"; then
+		links+=("$name")
+	fi
 done
 
 registered=$(git -C "$integration" worktree list --porcelain | awk '/^worktree /{print $2}')
@@ -59,7 +61,7 @@ for ((i = 1; i <= count; i++)); do
 		echo "provision: linked $link"
 	done
 	# links to entries the integration checkout no longer has
-	for link in "$tree/.agents"/*; do
+	for link in "$tree/.agents"/* "$tree/.agents"/.[!.]*; do
 		if [[ -L "$link" && "$(readlink "$link")" == "$shared/"* && ! -e "$link" ]]; then
 			rm "$link"
 			echo "provision: unlinked $link"

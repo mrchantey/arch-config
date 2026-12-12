@@ -4,7 +4,9 @@ The shape every phased plan shares. The author writes it (`phased-plan-author`) 
 
 ## Where things live
 
-Every plan file lives in the integration checkout's `.agents/`, the first entry of `git worktree list`. `.agents/` is gitignored, so nothing in it travels by a merge. Each worktree's `.agents/` links to it entry by entry (`worktree-provision`), all but `skills` and `tmp`, so `.agents/plans/..` names the one copy from any tree.
+Every plan file lives in the integration checkout's `.agents/`, the first entry of `git worktree list`. A repo gitignores `.agents/*` and re-includes only what it tracks, `skills` always and the odd repo's own (arch-config's `tasks`), so `plans`, `reports`, `memory`, `tmp` and any other untracked entry never travel by a merge. Each worktree's `.agents/` links every untracked entry but `tmp`, each tree's own scratch, to the integration checkout's (`worktree-provision`), so `.agents/plans/..` names the one copy from any tree.
+
+Nor do they travel between machines, but by backup: a plan runs on the device holding it. A gate on a plan held by another device is still answered by main, since every landing goes through upstream.
 
 A plan is a folder named for it, in one of three places by its state:
 
@@ -72,7 +74,7 @@ One entry per open debt: what is wrong, where, and the phase that owns it, or Ho
 
 ## The record
 
-`reports/<plan>.md`, one section per phase, in order: what landed and where, deviations argued, verification with its commands, debts opened or closed, lessons that bind, and anything left for the operator. Never a run log.
+`record.md` in the plan's folder, one section per phase, in order: what landed and where, deviations argued, verification with its commands, debts opened or closed, lessons that bind, and anything left for the operator. Never a run log.
 
 ## The ledger
 

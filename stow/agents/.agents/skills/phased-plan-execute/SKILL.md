@@ -9,7 +9,7 @@ The plan's shape (Next, items, debts, the record, the ledger) is [anatomy.md](..
 
 ## The trees
 
-- **The integration checkout** is the first entry of `git worktree list`, holding `main`. It only receives landings: no agent works in it, ever, and its working tree stays clean, since a landing fast-forwards it.
+- **The integration checkout** is the first entry of `git worktree list`, holding `main`. It only receives landings: nobody works in it, agent or operator, and its working tree stays clean, since a landing fast-forwards it. The operator's own hands-on work runs in a numbered worktree too, landed by `integrate.sh` like a phase.
 - **Main is its upstream's.** Every read of main pulls from upstream first, and every landing pushes upstream before main moves, both through `integrate.sh`, so main is never ahead of upstream.
 - **Work runs in a numbered worktree**, `wt1`, `wt2`, .., on a detached HEAD. A worktree has no domain and a plan owns no files: a worktree runs whichever plan it is handed, and plans meet only in main.
 - **The plan, its record and the ledger** live in the integration checkout's `.agents/`, which each worktree's `.agents/` links to, so `.agents/plans/..` is the one copy from any tree. A tree missing its links is provisioned by `worktree-provision`.
@@ -45,7 +45,7 @@ flowchart TD
 
 Note `base=$(git rev-parse main)`, then:
 
-1. **Rebase.** `integrate.sh pull`, then `git rebase main`. A conflict with another plan's commit is resolved by reading its `Phase:` trailer and that plan's record for what it meant, keeping both intents.
+1. **Rebase.** `integrate.sh pull`, then `git rebase main`. A conflict with another plan's commit is resolved by reading its `Phase:` trailer and that plan's record for what it meant, keeping both intents (Conflicts, below).
 2. **Test.** The first time, the phase's Green line, scoped to `affected.py`'s crates (this phase's change on today's main). After a rebase over a main that moved, only `affected.py --since $base`: the crates both the incoming change and this phase reach, the only place their tests can see the two meet. Then `base=$(git rev-parse main)` again.
 3. **Fix.** A trivial failure is fixed, committed as its own `fix` commit with the same trailer, and the loop goes on with no review. A controversial one stops: leave the fix unstaged, say what broke and what you propose, and wait.
 4. **Land.** `integrate.sh land`: it pulls, pushes this HEAD upstream, then fast-forwards main. Exit 0 is landed, exit 3 is main or upstream moved since the rebase, so go to step 1. Anything else is a refusal (a dirty checkout, a main upstream lacks, a push credential) to relay as is.
@@ -53,6 +53,13 @@ Note `base=$(git rev-parse main)`, then:
 **Trivial**, fixed without review: a call site following a rename or signature change either side made, a missing import or feature flag, a snapshot whose diff is fully explained by a commit now in main, formatting, a conflict where both sides' intents survive whole.
 
 **Controversial**, back to the operator: changed behavior or a public API, a conflict resolved by choosing one side's meaning, a test deleted or an assertion loosened, anything touching a design item, a fix outside the crates either change reached, or anything you would want to explain.
+
+## Conflicts
+
+Read a conflicted file against its base, `git checkout --conflict=diff3 -- <file>`: who changed what is only legible beside the base. After resolving, compile what the file reaches before `git rebase --continue`, so a later commit never builds on a broken resolution.
+
+- **Prose.** A markdown paragraph is one line, so two sides editing different sentences of it conflict on the whole paragraph. `word_merge.py <file>..`, beside this skill, merges each hunk word by word and leaves the rest conflicted. A clean merge can still be wrong (both sides renaming one thing), so read every result.
+- **A repo's own formats**, ie encrypted secrets, have their helpers named in its `AGENTS.md`.
 
 ## Gates
 
