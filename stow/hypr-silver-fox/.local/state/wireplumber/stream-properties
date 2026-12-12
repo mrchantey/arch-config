@@ -1,8 +1,8 @@
 [stream-properties]
 Audio/Sink:node.name:auto_null={"channelVolumes":[1.000000, 1.000000], "mute":false, "channelMap":["FL", "FR"], "volume":1.000000}
 Input/Audio:application.name:PipeWire\sALSA\s\ovoxtype-vulkan\c={"channelVolumes":[1.000000, 1.000000], "mute":false, "channelMap":["FL", "FR"], "volume":1.000000}
-Output/Audio:application.name:Google\sChrome={"channelMap":["MONO"], "channelVolumes":[1.000000], "mute":false, "volume":1.000000}
-Output/Audio:application.name:Chromium={"volume":1.000000, "channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.name:Google\sChrome={"mute":false, "channelMap":["MONO"], "channelVolumes":[1.000000], "volume":1.000000}
+Output/Audio:application.name:Chromium={"mute":false, "volume":1.000000, "channelVolumes":[1.000000], "channelMap":["MONO"]}
 Output/Audio:application.id:mpv={"volume":1.000000, "channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000]}
 Input/Audio:application.name:Google\sChrome\sinput={"volume":1.000000, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000], "mute":false}
 Output/Audio:application.name:paplay={"channelMap":["MONO"], "mute":false, "channelVolumes":[1.000000], "volume":1.000000}
@@ -23,3 +23,7 @@ Output/Audio:application.name:agc={"volume":1.000000, "mute":false, "channelVolu
 Output/Audio:application.name:FMOD={"volume":1.000000, "mute":false, "channelVolumes":[1.000000, 1.000000]}
 Output/Audio:application.name:FMOD\sEx\sApp={"volume":1.000000, "mute":false, "channelVolumes":[1.000000, 1.000000]}
 Input/Audio:application.name:PipeWire\sALSA\s\oclaude\c={"volume":1.000000, "channelVolumes":[1.000000, 1.000000], "mute":false}
+Audio/Sink:node.name:beet-rig-mic={"mute":false, "volume":1.000000, "channelVolumes":[1.000000, 1.000000], "channelMap":["MONO"]}
+Audio/Sink:node.name:beet-rig-speaker={"mute":false, "volume":1.000000, "channelVolumes":[1.000000], "channelMap":["MONO"]}
+Audio/Sink:node.name:beet-rig-probe={"mute":false, "volume":1.000000, "channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"]}
+Output/Audio:application.name:Firefox={"mute":false, "volume":1.000000, "channelVolumes":[1.000000], "channelMap":["MONO"]}

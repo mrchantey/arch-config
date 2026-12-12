@@ -34,12 +34,12 @@ A `Layout` names a `.bsx` template or a rust `#[template]` registered by short t
 | `BlobStore`/`serve_store` endpoints | `<RoutesDir>` / `<AssetsDir>` |
 | typed route checking (dropped) | `beet check <site>` (broken-href/unknown-tag/unknown-class) |
 
-`<Rule>`/`bx:style` values are the **enum-variant grammar**, identical to the typed API: `Rem(1.0)`, `Flex`, `Vertical` (CSS `column`), `ButtonVariant::Filled`, `Center` — NOT CSS shorthand (`1rem`/`flex`/`column` choke). A token binding is `"@token:Primary"` (quoted). A `Color` literal is the brace-wrapped nested tuple-variant `{Srgba(Srgba{red:..,green:..,blue:..,alpha:..})}`.
+`<Rule>`/`bx:style` values are the **enum-variant grammar**, identical to the typed API: `Rem(1.0)`, `Flex`, `Vertical` (CSS `column`), `ButtonVariant::Filled`, `Center` — NOT CSS shorthand (`1rem`/`flex`/`column` choke). A token binding is `"$token:Primary"` (quoted). A `Color` literal is the brace-wrapped nested tuple-variant `{Srgba(Srgba{red:..,green:..,blue:..,alpha:..})}`.
 
 ## `.mdx` vs `.bsx` (the one that bites)
-- `.md`/`.mdx` go through the **fragment** parser (markdown + embedded BSX tags). Markdown prose does NOT interpolate `{...}` — `{@doc:count=0}` renders literally.
+- `.md`/`.mdx` go through the **fragment** parser (markdown + embedded BSX tags). Markdown prose does NOT interpolate `{...}` — `{$doc:count=0}` renders literally.
 - `.bsx` goes through the **document** parser, which DOES interpolate `{...}`.
-- So a stateful/reactive page (a `{@doc:...}` binding, the counter) must be a `.bsx`; static content showcases are `.mdx`. Both embed widgets the same way.
+- So a stateful/reactive page (a `{$doc:...}` binding, the counter) must be a `.bsx`; static content showcases are `.mdx`. Both embed widgets the same way.
 - The fragment parser had several gaps the typed/document path didn't (now fixed): unquoted `variant=ButtonVariant::X` / `bool=true` reach typed props via the value grammar; `class={["a","b"]}` list classes; insignificant inter-tag whitespace is dropped (else it paints blank charcell rows); `bx:style`/`bx:<event>` lower like the document parser. An inline class is content-addressed (collision-free across files), not span-addressed.
 
 ## Serving a no-code site (the dev loop)
