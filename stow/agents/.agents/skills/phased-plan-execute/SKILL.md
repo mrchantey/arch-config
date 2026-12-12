@@ -1,6 +1,6 @@
 ---
 name: phased-plan-execute
-description: Run a phased plan from .agents/plans in a numbered worktree, one phase at a time, stopping for the operator's review, then committing the phase and landing it on main and its upstream by a rebase, test and push loop. Use when told to run, continue or execute a plan or phase, or to sync or land a reviewed phase. Writing a plan is phased-plan-author.
+description: Run a phased plan from .agents/plans in a numbered worktree, one phase at a time, stopping for the operator's review, then, on the operator's "commit", committing the phase and landing it on main and its upstream by a rebase, test and push loop. Use when told to run, continue or execute a plan or phase, or to commit a reviewed phase. Writing a plan is phased-plan-author.
 ---
 
 # Phased plan: executing
@@ -36,17 +36,15 @@ flowchart TD
 
 1. **Start from main.** `integrate.sh pull`, then `git checkout --detach main`, the previous phase having landed. Read the plan's Next and the phase. If Next's `Running in` names another tree, stop and say so; otherwise set it to this tree (`wt2`). Then fold the ledger's open handoffs to this plan into its Debts or phases (marking each taken), and check every gate (below).
 2. **Do every item.** Test as you go, the crates you change.
-3. **Stop for review.** Leave the phase unstaged, write its record, update Next (`Running in: none`) and Completed, then stop with a short summary and any questions. Every phase stops here, `build` included, so the operator's changes are in the tree before the landing test runs, unless Next's `Review` line names the phase as waived by the operator: then go straight to 4, as if given the go.
-4. **Commit, on the operator's go** ("sync", "land", "commit"). One commit for the phase (Commits, below).
+3. **Stop for review.** Leave the phase unstaged, write its record, update Next (`Running in: none`) and Completed, then stop with a short summary and any questions, ending by asking the operator to reply "commit" when the phase is ready. Every phase stops here, `build` included, so the operator's changes are in the tree before the landing test runs, unless Next's `Review` line names the phase as waived by the operator: then go straight to 4, as if given the go.
+4. **Commit, on the operator's "commit"**, which means commit and land: one commit for the phase (Commits, below), then straight into 5.
 5. **Land.** The loop below, with no further review unless something controversial comes up.
 6. **Next phase**, from step 1. When the plan's last phase lands, its folder moves to `plans/done/`.
 
 ## Landing
 
-Note `base=$(git rev-parse main)`, then:
-
-1. **Rebase.** `integrate.sh pull`, then `git rebase main`. A conflict with another plan's commit is resolved by reading its `Phase:` trailer and that plan's record for what it meant, keeping both intents (Conflicts, below).
-2. **Test.** The first time, the phase's Green line, scoped to `affected.py`'s crates (this phase's change on today's main). After a rebase over a main that moved, only `affected.py --since $base`: the crates both the incoming change and this phase reach, the only place their tests can see the two meet. Then `base=$(git rev-parse main)` again.
+1. **Rebase.** `integrate.sh pull`, then `base=$(git merge-base HEAD main)`, the main this tree last tested against, then `git rebase main`. A conflict with another plan's commit is resolved by reading its `Phase:` trailer and that plan's record for what it meant, keeping both intents (Conflicts, below).
+2. **Test.** The first time, the phase's Green line, scoped to `affected.py`'s crates (this phase's change on today's main). After a rebase over a main that moved, only `affected.py --since $base`: the crates both the incoming change and this phase reach, the only place their tests can see the two meet. Never read `base` from `main` after testing: another tree may have landed during the test, and its change would be skipped untested.
 3. **Fix.** A trivial failure is fixed, committed as its own `fix` commit with the same trailer, and the loop goes on with no review. A controversial one stops: leave the fix unstaged, say what broke and what you propose, and wait.
 4. **Land.** `integrate.sh land`: it pulls, pushes this HEAD upstream, then fast-forwards main. Exit 0 is landed, exit 3 is main or upstream moved since the rebase, so go to step 1. Anything else is a refusal (a dirty checkout, a main upstream lacks, a push credential) to relay as is.
 

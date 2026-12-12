@@ -20,3 +20,5 @@ skills/omarchy-make-theme
 skills/synced/
 # Local trash for removed skills.
 skills/.trash/
+# bytecode from running skill scripts
+__pycache__/
