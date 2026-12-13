@@ -197,8 +197,8 @@ hl.unbind("SUPER + G") -- was: Toggle window grouping
 o.bind("SUPER + G", "Graphite", { webapp = "https://editor.graphite.art" })
 o.bind("SUPER + R", "Docs", { webapp = "https://docs.rs" })
 
--- o.bind("SUPER + A", "ChatGPT", { webapp = "https://gemini.google.com/app" })
-o.bind("SUPER + A", "ChatGPT", { webapp = "https://claude.ai/new" })
+hl.unbind("SUPER + A") -- was: Select all
+o.bind("SUPER + A", "ChatGPT", { webapp = "https://chatgpt.com" })
 
 -- o.bind("SUPER + C", "Calendar", { webapp = "https://calendar.google.com" })
 o.bind("SUPER + E", "Email", { webapp = "https://gmail.com" })
