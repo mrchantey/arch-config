@@ -4,7 +4,7 @@ The shape every phased plan shares. The author writes it (`phased-plan-author`) 
 
 ## Where things live
 
-Every plan file lives in the integration checkout's `.agents/`, the first entry of `git worktree list`. A repo gitignores `.agents/*` and re-includes only what it tracks, `skills` always and the odd repo's own (arch-config's `tasks`), so `plans`, `reports`, `memory`, `tmp` and any other untracked entry never travel by a merge. Each worktree's `.agents/` links every untracked entry but `tmp`, each tree's own scratch, to the integration checkout's (`worktree-provision`), so `.agents/plans/..` names the one copy from any tree.
+Every plan file lives in the integration checkout's `.agents/`, the first entry of `git worktree list`. A repo gitignores `.agents/*` and re-includes only what it tracks, `skills` always and the odd repo's own (arch-config's `tasks`), so `plans`, `reports`, `memory`, `tmp` and any other untracked entry never travel by a merge. Each worktree's `.agents/` links shared entries through `worktree-provision`, so `.agents/plans/..` names the one copy from any tree.
 
 Nor do they travel between machines, but by backup: a plan runs on the device holding it. A gate on a plan held by another device is still answered by main, since every landing goes through upstream.
 

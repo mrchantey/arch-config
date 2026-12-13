@@ -23,13 +23,13 @@ running_in() {
 	return 1
 }
 
-# every gitignored top-level entry of the integration checkout's .agents but each
-# tree's own tmp; a tracked one (skills, tasks) every tree has by git
+# Share gitignored top-level .agents entries except worktree-local paths.
 links=()
 for entry in "$shared"/* "$shared"/.[!.]*; do
 	[[ -e "$entry" ]] || continue
 	name=$(basename "$entry")
-	if [[ "$name" != tmp ]] && git -C "$integration" check-ignore -q ".agents/$name"; then
+	case "$name" in tmp|pete.md) continue ;; esac
+	if git -C "$integration" check-ignore -q ".agents/$name"; then
 		links+=("$name")
 	fi
 done
@@ -60,9 +60,12 @@ for ((i = 1; i <= count; i++)); do
 		fi
 		echo "provision: linked $link"
 	done
-	# links to entries the integration checkout no longer has
+	# Remove stale shared links and pete.md links made by older runs.
 	for link in "$tree/.agents"/* "$tree/.agents"/.[!.]*; do
-		if [[ -L "$link" && "$(readlink "$link")" == "$shared/"* && ! -e "$link" ]]; then
+		[[ -L "$link" ]] || continue
+		target=$(readlink "$link")
+		[[ "$target" == "$shared/"* ]] || continue
+		if [[ ! -e "$link" || ( "$link" == "$tree/.agents/pete.md" && "$target" == "$shared/pete.md" ) ]]; then
 			rm "$link"
 			echo "provision: unlinked $link"
 		fi
