@@ -6,9 +6,10 @@
 #   integrate.sh land   pull, then push this worktree's HEAD upstream and fast-forward
 #                       the integration checkout to it
 #
-# Where the integration checkout's .agents/plans links into a repository of its own
-# (the shared agent files, ie beet-private), pull rebases it onto its upstream too,
-# and land commits it and pushes it after the branch lands.
+# The agents repository, `agents` beside the integration checkout (ie ~/me/agents), holds a folder
+# per repository named as its integration checkout is: where this one's exists, pull
+# rebases the agents repository onto its upstream too, and land commits and pushes it
+# after the branch lands.
 #
 # exit 0: done
 # exit 3: the branch moved (land only): rebase onto it, retest, retry
@@ -43,11 +44,10 @@ if ! git -C "$integration" merge-base --is-ancestor "$branch" "$upstream"; then
 fi
 git -C "$integration" merge --ff-only --quiet "$upstream"
 
-# the shared agent files' repository, when .agents/plans links into one
-agents=""
-if [[ -L "$integration/.agents/plans" ]]; then
-	agents=$(git -C "$(realpath "$integration/.agents/plans")" rev-parse --show-toplevel 2>/dev/null) || agents=""
-fi
+# the agents repository, when it holds a folder for this repository
+agents="$(dirname "$integration")/agents"
+repo=$(basename "$integration")
+[[ -d "$agents/$repo" && -e "$agents/.git" ]] || agents=""
 if [[ -n "$agents" ]]; then
 	git -C "$agents" pull --quiet --rebase --autostash \
 		|| refuse "$agents could not rebase onto its upstream, resolve it there"
@@ -75,11 +75,11 @@ echo "integrate: $branch and $upstream at $(git rev-parse --short "$sha")"
 
 # the shared agent files as they stand at this landing
 if [[ -n "$agents" ]]; then
-	git -C "$agents" add --all
+	git -C "$agents" add --all -- "$repo"
 	if ! git -C "$agents" diff --cached --quiet; then
-		git -C "$agents" commit --quiet -m "sync: $(basename "$here") landed $(git log -1 --format=%s "$sha")"
+		git -C "$agents" commit --quiet -m "$repo: $(basename "$here") landed $(git log -1 --format=%s "$sha")"
 	fi
-	git -C "$agents" pull --quiet --rebase \
+	git -C "$agents" pull --quiet --rebase --autostash \
 		&& git -C "$agents" push --quiet \
 		|| refuse "$branch landed, but $agents could not push, resolve it there"
 	echo "integrate: $(basename "$agents") at $(git -C "$agents" rev-parse --short HEAD)"

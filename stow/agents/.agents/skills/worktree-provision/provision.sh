@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# provision.sh N: make wt1 to wtN exist beside the integration checkout, each linking
-# the integration checkout's shared .agents entries, and remove any wtM above N.
+# provision.sh N: link the integration checkout's .agents to its folder in the agents
+# repository, make wt1 to wtN exist beside it, each linking the integration checkout's
+# shared .agents entries, and remove any wtM above N.
 # Idempotent: a second run changes nothing. Refuses, changing nothing for that tree,
 # where a change could lose work.
 set -euo pipefail
@@ -22,6 +23,27 @@ running_in() {
 	done
 	return 1
 }
+
+# Link each entry of this repository's folder in the agents repository (`agents`
+# beside the integration checkout) into the integration checkout's .agents.
+agents="$(dirname "$integration")/agents/$(basename "$integration")"
+if [[ -d "$agents" ]]; then
+	mkdir -p "$shared"
+	for entry in "$agents"/* "$agents"/.[!.]*; do
+		[[ -e "$entry" ]] || continue
+		link="$shared/$(basename "$entry")"
+		if [[ -L "$link" ]]; then
+			[[ "$(readlink "$link")" == "$entry" ]] && continue
+			ln -sfn "$entry" "$link"
+		elif [[ -e "$link" ]]; then
+			refuse "$link is a real file or folder, move it into $agents first"
+			continue
+		else
+			ln -s "$entry" "$link"
+		fi
+		echo "provision: linked $link"
+	done
+fi
 
 # Share gitignored top-level .agents entries except worktree-local paths.
 links=()
