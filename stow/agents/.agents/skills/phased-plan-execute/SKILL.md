@@ -12,7 +12,7 @@ The plan's shape (Next, items, debts, the record, the ledger) is [anatomy.md](..
 - **The integration checkout** is the first entry of `git worktree list`, holding `main`. It only receives landings: nobody works in it, agent or operator, and its working tree stays clean, since a landing fast-forwards it. The operator's own hands-on work runs in a numbered worktree too, landed by `integrate.sh` like a phase.
 - **Main is its upstream's.** Every read of main pulls from upstream first, and every landing pushes upstream before main moves, both through `integrate.sh`, so main is never ahead of upstream.
 - **Work runs in a numbered worktree**, `wt1`, `wt2`, .., on a detached HEAD. A worktree has no domain and a plan owns no files: a worktree runs whichever plan it is handed, and plans meet only in main.
-- **The plan, its record and the ledger** live in the integration checkout's `.agents/`, which each worktree's `.agents/` links to, so `.agents/plans/..` is the one copy from any tree. A tree missing its links is provisioned by `worktree-provision`.
+- **The plan, its record and the ledger** live in the integration checkout's `.agents/`, which each worktree's `.agents/` links to, so `.agents/plans/..` is the one copy from any tree. A tree missing its links is provisioned by `worktree-provision`. Where the integration checkout's own entries link into a repository of their own, the shared agent files' (beet's is `beet-private`, cloned beside it), `integrate.sh` keeps it level: `pull` rebases it onto its upstream, `land` commits it and pushes it after the branch lands.
 
 ## Finding the plan
 
