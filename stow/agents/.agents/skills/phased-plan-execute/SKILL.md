@@ -37,7 +37,7 @@ flowchart TD
 1. **Start from main.** `integrate.sh pull`, then `git checkout --detach main`, the previous phase having landed. Read the plan's Next and the phase. If Next's `Running in` names another tree, stop and say so; otherwise set it to this tree (`wt2`). Then fold the ledger's open handoffs to this plan into its Debts or phases (marking each taken), and check every gate (below).
 2. **Do every item.** Test as you go, the crates you change.
 3. **Stop for review.** Leave the phase unstaged, write its record, update Next (`Running in: none`) and Completed, then stop with a short summary and any questions, ending by asking the operator to reply "commit" when the phase is ready. Every phase stops here, `build` included, so the operator's changes are in the tree before the landing test runs, unless Next's `Review` line names the phase as waived by the operator: then go straight to 4, as if given the go.
-4. **Commit, on the operator's "commit"**, which means commit and land: one commit for the phase (Commits, below), then straight into 5.
+4. **Commit, on the operator's "commit"**, which means commit and land: one commit for the phase (Commits, below), then straight into 5. An operator who commits the phase themselves at review, asking for follow ups, has approved the work so far, not shaped the history: fold their commits since main and the follow ups into the one phase commit (`git reset --soft $(git merge-base HEAD main)`, then commit), its message and trailer per Commits, whatever their commit's own message.
 5. **Land.** The loop below, with no further review unless something controversial comes up.
 6. **Next phase**, from step 1. When the plan's last phase lands, its folder moves to `plans/done/`.
 
