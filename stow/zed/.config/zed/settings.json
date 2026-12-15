@@ -82,7 +82,7 @@
 		"default_model": {
 			"effort": "high",
    "provider": "openai-subscribed",
-			"model": "gpt-6.2-sol",
+			"model": "gpt-5.6-sol",
 			"enable_thinking": true,
 		},
 		// ctrl-enter. Thinking off, like the gemini-3.5-flash this slot used to hold.

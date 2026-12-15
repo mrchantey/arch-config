@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # provision.sh N: link the integration checkout's .agents to its folder in the agents
 # repository, make wt1 to wtN exist beside it, each linking the integration checkout's
-# shared .agents entries, and remove any wtM above N.
+# shared .agents entries and the asset folders it declares, and remove any wtM above N.
 # Idempotent: a second run changes nothing. Refuses, changing nothing for that tree,
 # where a change could lose work.
 set -euo pipefail
@@ -56,6 +56,27 @@ for entry in "$shared"/* "$shared"/.[!.]*; do
 	fi
 done
 
+# The gitignored asset folders the repository declares in `.agents/worktree-assets`,
+# one `link <path>` or `copy <path>` per line, relative to the checkout.
+asset_modes=()
+asset_paths=()
+if [[ -f "$shared/worktree-assets" ]]; then
+	while read -r mode path _; do
+		[[ -z "$mode" || "$mode" == \#* ]] && continue
+		if [[ "$mode" != link && "$mode" != copy ]] || [[ -z "$path" || "$path" == /* || "/$path/" == */../* ]]; then
+			refuse "worktree-assets: '$mode $path' is not 'link <path>' or 'copy <path>' within the checkout"
+		elif ! git -C "$integration" check-ignore -q "$path"; then
+			refuse "worktree-assets: $path is not gitignored, so Git carries it"
+		elif [[ ! -d "$integration/$path" ]]; then
+			refuse "worktree-assets: $integration/$path is not a folder, hydrate it there first"
+		else
+			asset_modes+=("$mode")
+			asset_paths+=("${path%/}")
+		fi
+	done <"$shared/worktree-assets"
+fi
+empty_dir() { [[ -d "$1" && ! -L "$1" && -z "$(ls -A "$1")" ]]; }
+
 registered=$(git -C "$integration" worktree list --porcelain | awk '/^worktree /{print $2}')
 
 for ((i = 1; i <= count; i++)); do
@@ -81,6 +102,34 @@ for ((i = 1; i <= count; i++)); do
 			ln -s "$shared/$name" "$link"
 		fi
 		echo "provision: linked $link"
+	done
+	# Share each declared asset folder: a link to the integration checkout's, or a
+	# copy of it made once, where the tree's own is missing or empty, then its own.
+	for i_asset in "${!asset_paths[@]}"; do
+		path=${asset_paths[$i_asset]}
+		source="$integration/$path"
+		dest="$tree/$path"
+		if [[ "${asset_modes[$i_asset]}" == link ]]; then
+			if [[ -L "$dest" ]]; then
+				[[ "$(readlink "$dest")" == "$source" ]] && continue
+				ln -sfn "$source" "$dest"
+			elif empty_dir "$dest"; then
+				rmdir "$dest" && ln -s "$source" "$dest"
+			elif [[ -e "$dest" ]]; then
+				refuse "$dest is a real file or folder, move what it holds into $source first"
+				continue
+			else
+				mkdir -p "$(dirname "$dest")" && ln -s "$source" "$dest"
+			fi
+			echo "provision: linked $dest"
+		else
+			if [[ -L "$dest" ]]; then
+				refuse "$dest is a link where worktree-assets declares a copy, remove it to copy"
+			elif [[ ! -e "$dest" ]] || empty_dir "$dest"; then
+				mkdir -p "$dest" && cp -a "$source/." "$dest/"
+				echo "provision: copied $dest"
+			fi
+		fi
 	done
 	# Remove stale shared links and pete.md links made by older runs.
 	for link in "$tree/.agents"/* "$tree/.agents"/.[!.]*; do
