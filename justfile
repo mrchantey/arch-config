@@ -226,6 +226,14 @@ setup-thunderbird *args:
 capture-thunderbird *args:
 	python3 scripts/thunderbird.py capture {{args}}
 
+# Canonicalize mutable state before Git compares or stores it, keeping semantic
+# changes visible without WirePlumber's nondeterministic serialization churn.
+setup-git-filters:
+	git config --local filter.wireplumber-state.clean "python3 scripts/normalize_wireplumber_state.py"
+	git config --local filter.wireplumber-state.smudge cat
+	git config --local filter.wireplumber-state.required true
+	@echo "PASS setup-git-filters"
+
 # stow the per-device overrides (hypr device modules, plus anything else the
 # hypr-<device> package holds); idempotent. The rm clears regular files Omarchy
 # may have written in their place. Hyprland autoreloads the moment they vanish,
@@ -238,8 +246,10 @@ capture-thunderbird *args:
 # rename, which would replace a stowed file symlink, so the whole
 # ~/.local/state/wireplumber dir is folded. A real dir there is merged in, the
 # tracked copy winning, with WirePlumber stopped: it holds the state in memory
-# and rewrites the whole file on its next save. For the same reason, change a
-# saved volume through a mixer rather than by editing the file while it runs.
+# and rewrites the whole file on its next save. The clean filter installed by
+# setup-git-filters sorts records and JSON keys before Git compares them, so only
+# state changes appear. Change a saved volume through a mixer rather than editing
+# the file while WirePlumber runs.
 stow-device device:
 	rm -f 														\
 	~/.config/hypr/monitors.lua 					\
@@ -265,6 +275,7 @@ init-sudo:
 
 # Run commands that must not be done as sudo
 init-user:
+	just setup-git-filters
 	just stow-files-init
 	just stow-symlinks-init
 	just setup-thunderbird
