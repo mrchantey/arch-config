@@ -27,7 +27,7 @@ Read the entry before touching its subject.
 - Bar, launcher, notifications, idle and lock (one Quickshell process), `shell.json`, logind drop-ins: `files/README.md`
 - Runtimes, CLI tools, PATH, uv, Rust build queue: `docs/dev-tooling.md`
 - Removing Omarchy's preinstalled apps, launchers and agent wrappers: header of `scripts/remove-preinstalls.sh`
-- Global agent instructions and user skills: `stow/agents/README.md`
+- Global agent instructions and user skills, and which of them the factory repo holds: `stow/agents/README.md`
 - Dictation, transcription, TTS and sharing the GPU between them: `docs/transcription.md`
 - Chrome, Chromium and Electron flags (mic gain during calls, the keyring): `docs/chromium-flags.md`
 - Audio and video development, beet's build dependencies and its audio rig (v4l2loopback, speech-dispatcher): header of `scripts/install-av-dev.sh`

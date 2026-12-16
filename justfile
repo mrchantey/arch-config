@@ -285,6 +285,7 @@ init-user:
 	just secure-clipboard-history
 	just install-user-apps-init
 	just pull-repos
+	just install-factory
 	just pull-assets
 
 # omarchy's preinstalled apps, launchers and agent wrappers go first, so nothing below
@@ -675,24 +676,29 @@ stow-symlinks: stow-nautilus
 	# Keep Codex credentials, sessions, and local rules outside the repo.
 	test ! -L ~/.codex && test ! -L ~/.codex/rules && mkdir -p ~/.codex/rules
 
-	# omarchy's installer pre-creates ~/.agents/skills as a REAL dir (and drops its
-	# skill symlinks in it), which blocks stow from folding skills/ -- so new skills
-	# created under ~/.agents/skills would be untracked real dirs. Fold it ourselves:
-	# replace the dir with the symlink stow would create (safe -- the only contents
-	# are stow-owned skills plus omarchy's recreatable links), then re-drop omarchy's
-	# links (they now land in the repo via the fold; gitignored).
+	# ~/.agents/skills is a REAL dir of links, one per skill, from each owner of
+	# skills: this repo's `agents` package (stowed below, link by link since the
+	# dir exists), omarchy's (dropped here, its installer pre-creates the dir) and
+	# the factory's (`install-factory`). It was once a link folding the whole dir
+	# into this repo, so unfold that, carrying over synced/ (Claude's claude.ai
+	# skill sync) and dropping the omarchy links the fold left in the package.
+	# A skill made straight in ~/.agents/skills is now in no repo: make it in one.
 	mkdir -p ~/.agents
-	rm -rf ~/.agents/skills
-	ln -sfn ../me/arch-config/stow/agents/.agents/skills ~/.agents/skills
+	if [ -L ~/.agents/skills ]; then \
+		rm ~/.agents/skills && mkdir ~/.agents/skills; \
+		if [ -d stow/agents/.agents/skills/synced ]; then mv stow/agents/.agents/skills/synced ~/.agents/skills/; fi; \
+		find stow/agents/.agents/skills -maxdepth 1 -type l -delete; \
+	fi
+	mkdir -p ~/.agents/skills
 	for skill in "${OMARCHY_PATH:-/usr/share/omarchy}"/default/agents/skills/*/; do skill="${skill%/}"; ln -sfn "$skill" ~/.agents/skills/"${skill##*/}"; done
-	# ~/.claude/skills is the same story (omarchy pre-creates it), and the agents
-	# package stows it as a link to ~/.agents/skills, since Claude Code reads only
-	# its own dir. Stow cannot replace a real dir and one conflict aborts every
-	# package, so clear it, carrying over synced/ (Claude's claude.ai skill sync).
+	# Claude Code reads only ~/.claude/skills, so that is one link to the shared
+	# dir. omarchy pre-creates it as a real dir too: clear it, carrying over synced/.
 	if [ -d ~/.claude/skills ] && [ ! -L ~/.claude/skills ]; then \
 		if [ -d ~/.claude/skills/synced ]; then rm -rf ~/.agents/skills/synced && mv ~/.claude/skills/synced ~/.agents/skills/; fi; \
 		rm -rf ~/.claude/skills; \
 	fi
+	mkdir -p ~/.claude
+	ln -sfn ../.agents/skills ~/.claude/skills
 	# NOTE: the walker + elephant + waybar packages are gone with quattro. walker
 	# (launcher) and elephant (its providers) were replaced by the Quickshell menu,
 	# and waybar by the Quickshell bar -- all three packages are uninstalled, so
@@ -794,6 +800,7 @@ mrchantey/beet_esp
 mrchantey/beet_eval
 mrchantey/beetmash
 mrchantey/arch-config
+mrchantey/factory
 mrchantey/personal
 bevyengine/bevy
 "
@@ -816,6 +823,13 @@ pull-repos:
 	mkdir -p ~/me/scratch
 	touch ~/me/scratch/scratch.md
 	@echo "PASS pull-repos"
+
+# The factory repo (~/me/factory, private, cloned by pull-repos) holds the
+# phased-plan skills and the global agent instructions, and links them into
+# ~/.agents, ~/.claude and ~/.codex itself. See stow/agents/README.md.
+install-factory:
+	just --justfile ~/me/factory/justfile install
+	@echo "PASS install-factory"
 
 # pull a repository, discarding errors
 pull-repo repo *args:

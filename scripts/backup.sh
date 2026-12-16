@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up this device: push what git can push, ingest Claude Code sessions
+# Back up this device: sync the factory repo, push what git can push, ingest Claude Code sessions
 # through beet_egress, then mirror what git cannot hold into this device's
 # prefix of the private `arch-config--shared--backup` bucket, laid out as the
 # home directory (`silver-fox/me/beet/.agents/..`).
@@ -69,6 +69,7 @@ main() {
 		exit 1
 	fi
 
+	sync_factory
 	local checkouts
 	mapfile -d '' checkouts < <(find_checkouts)
 	for dir in "${checkouts[@]}"; do
@@ -100,6 +101,20 @@ is_due() {
 	age=$(($(date +%s) - $(stat -c %Y "$last")))
 	((age > 23 * 3600)) && return 0
 	[[ $(<"$last") != ok ]] && ((age > 3 * 3600))
+}
+
+# The factory repo is the one checkout committed on the user's behalf: its plans,
+# memory and reports are a sync medium every tree writes to, never a reviewed
+# history. The script leaves its own .agents, skills held for review, alone.
+sync_factory() {
+	local script="$HOME/me/factory/.agents/skills/phased-plan-execute/factory-sync.sh"
+	if $dry_run; then
+		pushed+=("factory synced (dry run)")
+	elif "$script" -m "$host: backup" >/dev/null; then
+		pushed+=("factory synced")
+	else
+		failures+=("factory-sync: ~/me/factory could not sync, see its output")
+	fi
 }
 
 # every checkout under ~/me, main repos and linked worktrees alike, skipping

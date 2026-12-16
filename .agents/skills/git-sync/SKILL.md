@@ -13,6 +13,7 @@ The repo is just config — the box only changes when something re-reads that co
 1. **Git**: commit + push local work, pull origin, end on a clean linear tree.
 2. **Patch**: re-apply only the things the pull changed that aren't picked up for free.
 3. **Handoff**: run the task file other devices committed for this one, if any (`device-handoff` skill).
+4. **Factory repo**: sync `~/me/factory`, the plans, memory and reports every machine shares.
 
 ## The mental model (why "patch" is needed at all)
 
@@ -127,13 +128,23 @@ ls .agents/tasks/"$(hostname)".md 2>/dev/null
 
 If it exists, follow the receiving steps in the `device-handoff` skill: run its sections oldest first, delete each one as it completes and verifies, delete the file once empty, then commit and push that. Leave every other device's task file alone.
 
-### 7. Confirm
+### 7. Sync the factory repo
+
+An agent syncs what it wrote in `~/me/factory` as it stops, and this sweeps whatever was left, ie by a session that ended early (`phased-plan-execute`, "The trees"). The script never takes the factory's own `.agents/`, its skills and the global instructions: report a change there, never commit it.
+
+```sh
+~/.agents/skills/phased-plan-execute/factory-sync.sh -m "$(hostname): git-sync"
+```
+
+A refusal is a conflict with another machine's plan edits: report it, never discard either side.
+
+### 8. Confirm
 
 ```sh
 git status -sb        # clean, up to date with origin/main
 ```
 
-Report what you pushed, what you pulled, which patches you ran (or that none were needed), and which handoff sections you completed or left pending.
+Report what you pushed, what you pulled, which patches you ran (or that none were needed), which handoff sections you completed or left pending, and whether the factory repo synced.
 
 ## Gotchas
 

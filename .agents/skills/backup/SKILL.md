@@ -20,13 +20,14 @@ Treat `~/Downloads` as temporary. Never stage or upload its contents. After chan
      - A branch without an upstream, or whose upstream is gone: ask whether to `git push -u` it, or delete it.
      - Local commits in someone else's repo: tell the user, they are not backed up.
      - A binary that does not build: the saved build ran, so the backup is fine. Say so; fixing the checkout is the user's call.
-   - **Pushed**, **Held only in the .git copy**, **Uncommitted, held in the mirror**: informational. Never commit uncommitted work on the user's behalf, an agent may be mid-edit in that tree.
+   - **Pushed**, **Held only in the .git copy**, **Uncommitted, held in the mirror**: informational. Never commit uncommitted work on the user's behalf, an agent may be mid-edit in that tree. `~/me/factory` is the exception, what agents left unsynced in it swept by the script (`docs/backups.md`).
 3. Report in a few lines: what was pushed, anything that needs a decision, and that the upload and egress succeeded.
 
 ## Troubleshooting
 
 - **`main.bsx declares no backup/push/<host> route`**: a new device. See Adding a device.
 - **`Backup refused` / `nothing has been backed up or restored on this machine`**: the first-run guard. If this hostname had a backup before, ie a reinstall, restore first (below). Otherwise `just backup --first`.
+- **factory-sync failed**: `~/me/factory` conflicts with another machine's edits, its local commit kept and the merge aborted. Show `git -C ~/me/factory log --oneline @{u}...HEAD` and the conflicting files, and ask before merging by hand; never discard either side.
 - **Egress failed**: rerun it alone to see why, `cd ~/me/beet_egress && just cli ingest pete --source=claude-code`. The usual cause is a Claude Code update adding transcript fields: the parser denies unknown fields, by design, so the run fails before writing anything, listing every unknown field at once as `Type.field` with a count and an example path. The fix is adding each to its type in beet_egress's `src/sources/claude_code.rs`, all in one pass (ask first). Transcripts stay on disk for 3650 days, so this is not urgent.
 - **Upload failed with AccessDenied**: the deployer's policy predates a change to the stack. `just assets deploy --dry-run` says whether `--elevated` is needed; `just assets deploy --elevated` asks for the administrator's six-digit code, so only the user can run it.
 - **Nothing happened overnight**: the timer is opt-in, so first check it is installed: `systemctl --user list-timers backup.timer` and `journalctl --user -u backup -n 200`. `cat ~/.local/state/backup/last-run` says how the last run went (`ok`, `failed`, `restored`), and its mtime says when.
