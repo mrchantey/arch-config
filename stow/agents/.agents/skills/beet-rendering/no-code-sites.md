@@ -7,7 +7,7 @@ A `<Router>` whose middleware/server attach as component spreads, then the site 
 ```html
 <Router {(RequestLogger, HelpHandler, NavigateHandler, Layout{template:"Layout"}, HttpServer{port:8339})}>
   <PackageConfig title="Beet" description="..." version="0.0.9-dev.16"/>
-  <Theme color={Srgba(Srgba{red:0.0,green:1.0,blue:0.75,alpha:1.0})}/>
+  <Theme color=Srgba(Srgba{red:0.0,green:1.0,blue:0.75,alpha:1.0})/>
   <Styles/>            <!-- templates/Styles.bsx: the site's <Rule>s -->
   <DefaultAppRoutes/>  <!-- /app-info, /health, /assets/*, ... -->
   <RoutesDir src="routes"/>   <!-- file-based routing, scans frontmatter -->
@@ -18,7 +18,7 @@ A `<Router>` whose middleware/server attach as component spreads, then the site 
 
 A `Layout` names a `.bsx` template or a rust `#[template]` registered by short type path, and layouts nest: a declaration on a child route wraps *inside* its ancestors', so a subtree gets its own chrome without repeating the shell. `site/` splits its blog out that way, the root dir excluding what the scoped one serves:
 ```html
-<RoutesDir src="routes" filter={GlobFilter{exclude:["blog/**"]}}/>
+<RoutesDir src="routes" filter=GlobFilter{exclude:["blog/**"]}/>
 <Route path="blog" {Layout{template:"ArticleLayout"}}>
   <RoutesDir src="routes/blog"/>
 </Route>
@@ -28,7 +28,7 @@ A `Layout` names a `.bsx` template or a rust `#[template]` registered by short t
 | Typed (Rust) | No-code (markup) |
 |---|---|
 | `BeetLayout` doc shell | `<SiteLayout>` (slot-driven; defaults = full beet chrome) |
-| `MaterialStylePlugin::new(color)` | `<Theme color={Srgba(Srgba{..})}/>` (patches the live `Theme` resource) |
+| `MaterialStylePlugin::new(color)` | `<Theme color=Srgba(Srgba{..})/>` (patches the live `Theme` resource) |
 | a typed `Rule` (eg `design_row_rule`) | `<Rule class="design-row" display=Flex column-gap=Rem(1.0) .../>` in a `styles.bsx` |
 | `inline_class![(MaxWidth, Rem(40.))]` | `bx:style="max-width=Rem(40.0)"` on the element |
 | `BlobStore`/`serve_store` endpoints | `<RoutesDir>` / `<AssetsDir>` |
@@ -40,7 +40,7 @@ A `Layout` names a `.bsx` template or a rust `#[template]` registered by short t
 - `.md`/`.mdx` go through the **fragment** parser (markdown + embedded BSX tags). Markdown prose does NOT interpolate `{...}` — `{$doc:count=0}` renders literally.
 - `.bsx` goes through the **document** parser, which DOES interpolate `{...}`.
 - So a stateful/reactive page (a `{$doc:...}` binding, the counter) must be a `.bsx`; static content showcases are `.mdx`. Both embed widgets the same way.
-- The fragment parser had several gaps the typed/document path didn't (now fixed): unquoted `variant=ButtonVariant::X` / `bool=true` reach typed props via the value grammar; `class={["a","b"]}` list classes; insignificant inter-tag whitespace is dropped (else it paints blank charcell rows); `bx:style`/`bx:<event>` lower like the document parser. An inline class is content-addressed (collision-free across files), not span-addressed.
+- The fragment parser had several gaps the typed/document path didn't (now fixed): unquoted `variant=ButtonVariant::X` / `bool=true` reach typed props via the value grammar; `class=["a","b"]` list classes; insignificant inter-tag whitespace is dropped (else it paints blank charcell rows); `bx:style`/`bx:<event>` lower like the document parser. An inline class is content-addressed (collision-free across files), not span-addressed.
 
 ## Serving a no-code site (the dev loop)
 The entry compiles as it launches, so there is no cache to refresh by hand:
