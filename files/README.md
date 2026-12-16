@@ -17,3 +17,7 @@ Drop-ins for `/etc/systemd/logind.conf.d/`, installed by `just install-logind` w
 ## av/
 
 The v4l2loopback module's boot load (`modules-load.d`), its options (`modprobe.d`, no devices at load) and a udev rule opening its control device to the seat's user, installed by `just install-av-dev` with root. Together they let beet's audio rig add and remove a virtual camera of its own with no root; the script's header has the reasoning.
+
+## esp/
+
+A udev rule opening the USB-UART bridges on ESP32 dev boards' UART port (CH340, CH343, CH9102, CP210x) to the seat's user, installed by `just install-rust` beside probe-rs's rules, which cover the ESP32-S3's native USB-JTAG. Without it `espflash` cannot open `/dev/ttyUSB0`, which belongs to `uucp`.

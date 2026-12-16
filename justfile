@@ -384,6 +384,8 @@ install-rust:
 	espup install --targets esp32s3 --toolchain-version 1.98.1.0
 	# probe-rs reaches the ESP32-S3's USB-JTAG without root through its udev rules
 	curl -fsSL https://probe.rs/files/69-probe-rs.rules | sudo tee /etc/udev/rules.d/69-probe-rs.rules > /dev/null
+	# and a dev board's UART port, its USB-UART bridge, through ours
+	sudo install -Dm644 files/esp/70-esp-uart.rules /etc/udev/rules.d/70-esp-uart.rules
 	sudo udevadm control --reload
 	sudo udevadm trigger
 	@echo "PASS install-rust"
