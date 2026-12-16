@@ -7,5 +7,8 @@ screen_reader_detection_done = true
 [projects."/home/pete/me/personal"]
 trust_level = "trusted"
 
+[projects."/home/pete/me/photo-frame-dashboard"]
+trust_level = "trusted"
+
 [realtime]
 voice = "maple"

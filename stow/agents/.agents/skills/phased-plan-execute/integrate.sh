@@ -5,6 +5,11 @@
 #   integrate.sh pull   fast-forward the integration checkout to its upstream
 #   integrate.sh land   pull, then push this worktree's HEAD upstream and fast-forward
 #                       the integration checkout to it
+#   integrate.sh adopt -m <message>
+#                       move the integration checkout's uncommitted changes to tracked
+#                       files into this worktree as one commit of their own, so the
+#                       next land carries them; the agent judges first that they are
+#                       finished work, never a wip or a controversial change
 #
 # The agents repository, `agents` beside the integration checkout (ie ~/me/agents), holds a folder
 # per repository named as its integration checkout is: where this one's exists, pull
@@ -13,6 +18,8 @@
 #
 # exit 0: done
 # exit 3: the branch moved (land only): rebase onto it, retest, retry
+# exit 4: the integration checkout has uncommitted changes, listed on stderr: adopt
+#         them if they are finished work, else relay the refusal
 # exit 1: refused, the reason on stderr
 set -euo pipefail
 
@@ -22,7 +29,8 @@ refuse() {
 }
 
 verb=${1:-}
-[[ "$verb" == pull || "$verb" == land ]] || refuse "usage: integrate.sh pull|land"
+[[ "$verb" == pull || "$verb" == land || "$verb" == adopt ]] \
+	|| refuse "usage: integrate.sh pull|land|adopt -m <message>"
 
 integration=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
 branch=$(git -C "$integration" symbolic-ref --short HEAD)
@@ -34,8 +42,37 @@ remote=${upstream%%/*}
 exec 9>"$(git rev-parse --path-format=absolute --git-common-dir)/integrate.lock"
 flock 9
 
-[[ -z "$(git -C "$integration" status --porcelain --untracked-files=no)" ]] \
-	|| refuse "$integration has uncommitted changes"
+# adopt: the integration checkout's uncommitted changes become a commit here
+if [[ "$verb" == adopt ]]; then
+	[[ "${2:-}" == -m && -n "${3:-}" ]] || refuse "usage: integrate.sh adopt -m <message>"
+	here=$(git rev-parse --show-toplevel)
+	[[ "$here" != "$integration" ]] || refuse "adopt from a worktree, never the integration checkout"
+	[[ -z "$(git status --porcelain --untracked-files=no)" ]] || refuse "$here has uncommitted changes"
+	git merge-base --is-ancestor "$(git -C "$integration" rev-parse HEAD)" HEAD \
+		|| refuse "rebase onto $branch first, so its changes apply where they were made"
+	patch=$(mktemp)
+	trap 'rm -f "$patch"' EXIT
+	git -C "$integration" diff HEAD --no-renames --binary >"$patch"
+	[[ -s "$patch" ]] || { echo "integrate: $integration has nothing to adopt"; exit 0; }
+	git apply --check --index "$patch" \
+		|| refuse "the changes in $integration do not apply here, relay them to the operator"
+	git apply --index "$patch"
+	git commit --quiet -m "$3"
+	# cleared only once committed here, and only if nobody changed them meanwhile
+	if ! git -C "$integration" diff HEAD --no-renames --binary | cmp -s - "$patch"; then
+		refuse "$integration changed while adopting: its changes are committed here, clear them there by hand"
+	fi
+	git -C "$integration" diff HEAD --no-renames --name-only -z \
+		| xargs -0 git -C "$integration" restore --staged --worktree --source=HEAD --
+	echo "integrate: adopted $integration's changes as $(git rev-parse --short HEAD)"
+	exit 0
+fi
+
+if [[ -n "$(git -C "$integration" status --porcelain --untracked-files=no)" ]]; then
+	echo "integrate: $integration has uncommitted changes:" >&2
+	git -C "$integration" status --short --untracked-files=no >&2
+	exit 4
+fi
 
 # pull: the integration checkout only ever fast-forwards to its upstream
 git -C "$integration" fetch --quiet "$remote" "${upstream#*/}"

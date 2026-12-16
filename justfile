@@ -333,6 +333,10 @@ install-omarchy-apps:
 	omarchy pkg add bind firefox libreoffice-fresh mullvad-vpn qbittorrent
 	sudo systemctl enable --now mullvad-daemon.service
 
+# Install ADB and the udev rules for USB access without sudo.
+install-adb:
+	omarchy pkg add android-tools android-udev
+
 # Rust is the one runtime omarchy does NOT put behind mise -- its Menu > Install >
 # Development > Rust runs the rustup.rs installer and guards on ~/.rustup. We use the
 # pacman `rustup` instead (same toolchain manager, but tracked by pacman and already

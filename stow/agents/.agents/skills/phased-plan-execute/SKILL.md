@@ -47,7 +47,16 @@ flowchart TD
 1. **Rebase.** `integrate.sh pull`, then `base=$(git merge-base HEAD main)`, the main this tree last tested against, then `git rebase main`. A conflict with another plan's commit is resolved by reading its `Phase:` trailer and that plan's record for what it meant, keeping both intents (Conflicts, below).
 2. **Test.** The first time, the phase's Green line, scoped to `affected.py`'s crates (this phase's change on today's main). After a rebase over a main that moved, only `affected.py --since $base`: the crates both the incoming change and this phase reach, the only place their tests can see the two meet. Never read `base` from `main` after testing: another tree may have landed during the test, and its change would be skipped untested.
 3. **Fix.** A trivial failure is fixed, committed as its own `fix` commit with the same trailer, and the loop goes on with no review. A controversial one stops: leave the fix unstaged, say what broke and what you propose, and wait.
-4. **Land.** `integrate.sh land`: it pulls, pushes this HEAD upstream, then fast-forwards main. Exit 0 is landed, exit 3 is main or upstream moved since the rebase, so go to step 1. Anything else is a refusal (a dirty checkout, a main upstream lacks, a push credential) to relay as is.
+4. **Land.** `integrate.sh land`: it pulls, pushes this HEAD upstream, then fast-forwards main. Exit 0 is landed, exit 3 is main or upstream moved since the rebase, so go to step 1, exit 4 is a dirty integration checkout (Adopting, below). Anything else is a refusal (a main upstream lacks, a push credential) to relay as is.
+
+### Adopting
+
+Uncommitted changes in the integration checkout are someone's edits made in the wrong tree, ie a session adding a skill to a list. Read them (`git -C <integration> diff HEAD`) and judge:
+
+- **Finished and uncontroversial**, a whole edit whose intent is plain: `integrate.sh adopt -m "<type>(<scope>): <summary>"` from this worktree commits them here as one commit of their own, under the operator's identity with no `Phase:` trailer, and clears them from the integration checkout, so the next `land` carries them. Test what they reach as step 2 would, then land.
+- **A wip or controversial**, ie a half-written paragraph, a debug print, a change you would want to explain, anything touching code another plan owns: leave them, and relay the refusal with what you found.
+
+Untracked files are never adopted, nor block a landing.
 
 **Trivial**, fixed without review: a call site following a rename or signature change either side made, a missing import or feature flag, a snapshot whose diff is fully explained by a commit now in main, formatting, a conflict where both sides' intents survive whole.
 
@@ -88,6 +97,6 @@ Phase: atmospheric-os 19.1
 
 ## Never
 
-- Work, stash, reset or build in the integration checkout.
+- Work, stash, reset or build in the integration checkout; only `integrate.sh adopt` clears its changes, once they are judged finished.
 - Land or push without `integrate.sh`, force a ref, or rewrite main or its upstream.
 - Commit before the operator's go on a phase, or land a controversial fix unreviewed.
