@@ -6,7 +6,7 @@ The edge is one registry, `RenderTargets` (`crates/beet_ui/src/render/mod.rs`): 
 
 Style is expressed as **semantic classes + design tokens**, never raw CSS, because CSS is web-only. Anything web-only (`<head>`, `<style>`, `<script>`, `@media`, raw CSS) is silently skipped by the terminal.
 
-Every walk over a rendered tree (every renderer, the charcell phases, the cascade, `--root`, the media resolve step, id lookups, surface resolution) reads it through one `SystemParam`, `RenderTreeQuery` (`crates/beet_ui/src/types/portal.rs`): `children` and the breadth-first and depth-first iterators replace a `Portal` holder by the tree it transcludes, `visual_parent` crosses back up through `PortalOf`. Never step through a `Portal` by hand. It also owns the tags a text walk skips (`is_textless`: `METADATA_TAGS` plus `EMBEDDED_TAGS`), save that markdown writes the ones its `HtmlPassthrough` names as raw html, the embedded ones by default (`app.install(MarkdownRenderer::default().with_html_passthrough(..))`).
+Every walk over a rendered tree (every renderer, the charcell phases, the cascade, `--root`, the media resolve step, id lookups, surface resolution) reads it through one `SystemParam`, `RenderTreeQuery` (`crates/beet_ui/src/types/portal.rs`): `children` and the breadth-first and depth-first iterators replace a `Portal` holder by the tree it transcludes, `visual_parent` crosses back up through `PortalRefs`. Never step through a `Portal` by hand. It also owns the tags a text walk skips (`is_textless`: `METADATA_TAGS` plus `EMBEDDED_TAGS`), save that markdown writes the ones its `HtmlPassthrough` names as raw html, the embedded ones by default (`app.install(MarkdownRenderer::default().with_html_passthrough(..))`).
 
 ## The DOM target
 
