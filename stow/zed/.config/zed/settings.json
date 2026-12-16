@@ -20,7 +20,7 @@
 				"ultracode": false,
     "fast": false,
     "effort": "high",
-				"model": "opus",
+				"model": "fable",
 				"mode": "bypassPermissions",
 			},
 			"favorite_config_option_values": {

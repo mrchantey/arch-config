@@ -26,6 +26,7 @@ init:
 	init-user					\
 	install-rust			\
 	install-cargo-queue	\
+	install-disk-sweep-timer	\
 	install-transcribe	\
 	install-transcribe-file	\
 	install-tts				\
@@ -869,13 +870,27 @@ push-assets:
 backup *args:
 	scripts/backup.sh {{ args }}
 
-# Free disk space, mostly cargo intermediates (header of scripts/disk-cleanup.sh).
+# Free disk space, mostly cargo intermediates (header of the disk-cleanup skill's script).
 #   just disk-cleanup survey            # report what is using the disk
+#   just disk-cleanup sweep --dry-run   # list what sweep would delete, per profile
 #   just disk-cleanup prune --dry-run   # list what prune would clear, with sizes
 #
 # free disk space: cargo intermediates and refetchable caches
 disk-cleanup *args:
-	scripts/disk-cleanup.sh {{ args }}
+	stow/agents/.agents/skills/disk-cleanup/disk-cleanup.sh {{ args }}
+
+# An hourly sweep of the cargo build units nothing has used for a day, so worktree
+# targets stop growing until the disk fills (header of the disk-cleanup skill's
+# script). Niced and idle-IO, and it skips a profile a build is holding.
+#
+# sweep stale cargo build units hourly
+install-disk-sweep-timer:
+	mkdir -p ~/.config/systemd/user
+	printf '[Unit]\nDescription=Sweep stale cargo build units (disk-cleanup skill)\n\n[Service]\nType=oneshot\nNice=19\nIOSchedulingClass=idle\nExecStart={{ justfile_directory() }}/stow/agents/.agents/skills/disk-cleanup/disk-cleanup.sh sweep\n' > ~/.config/systemd/user/disk-sweep.service
+	printf '[Unit]\nDescription=Sweep stale cargo build units hourly\n\n[Timer]\nOnStartupSec=15min\nOnCalendar=hourly\nRandomizedDelaySec=5min\n\n[Install]\nWantedBy=timers.target\n' > ~/.config/systemd/user/disk-sweep.timer
+	systemctl --user daemon-reload
+	systemctl --user enable --now disk-sweep.timer
+	@echo "PASS install-disk-sweep-timer"
 
 # Lays a device's backup over ~, filling in what is missing and never overwriting.
 # On a fresh machine, after `just init` has cloned, `just restore <device> --replace`

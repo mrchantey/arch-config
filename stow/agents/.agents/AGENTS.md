@@ -37,7 +37,7 @@ My name is Pete (he/him) and I am a software engineer from Wollongong, Australia
 - Never consider backward compatibility, prioritize clean refactors, delete dead or experimental code. Never mark `#[deprecated]`, replace the machinery instead.
 - Prefer iterative approaches: try something, learn from it, try again. Search the codebase as-needed instead of preloading everything.
 - when told to run a command, run that command before doing anything else, including searching the codebase
-- Never use `cargo clippy` in this workspace. Never run a full `cargo clean` without permission
+- Never use `cargo clippy` in this workspace. Never run a full `cargo clean` without permission, when the disk fills use the `disk-cleanup` skill instead
 - leave code better than you found it: add missing docs, clarify ambiguous language, clean up antipatterns, fix spelling mistakes you come across.
 - Be fearless pushing changes upstream and generalizing patterns. If a type would always be used with another, wire it directly (`#[require(BazzAction)]` on `Bazz`, then `<Bazz/>`) and massage it into `Reflect` rather than wrapping it in a `BazzTemplate`.
 - Do not create non-doc examples without being explicitly asked.
