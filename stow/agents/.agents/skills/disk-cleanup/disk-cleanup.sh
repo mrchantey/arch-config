@@ -196,6 +196,10 @@ report() {
 	local after
 	after=$(free_bytes)
 	echo
+	if $dry_run; then
+		echo "Dry run, nothing deleted, $(numfmt --to=iec "$after") free."
+		return
+	fi
 	echo "Freed $(numfmt --to=iec -- $((after - $1))), $(numfmt --to=iec "$after") now free."
 }
 
