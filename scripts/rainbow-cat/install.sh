@@ -58,4 +58,8 @@ for dev in /sys/bus/usb/devices/*; do
 done
 [[ -n "${found}" ]] || echo "lightspeed receiver: not plugged in, blacklist still installed"
 
+### The factory's pages: its fixed port (`~/me/factory/main.bsx`) open to the home
+# network, where `factory.env` listens, and to nothing beyond it. ufw skips a rule it holds.
+ufw allow from 192.168.86.0/24 to any port 7337 proto tcp comment "factory pages"
+
 echo "PASS install-rainbow-cat"

@@ -89,7 +89,8 @@ init-rainbow-cat:
 	stow-device rainbow-cat	\
 	install-extras					\
 	install-rainbow-cat			\
-	runners rainbow-cat
+	runners rainbow-cat	\
+	factory-server rainbow-cat
 
 # Stop a closed lid from suspending the machine while it is on mains power.
 # Laptop-only and a no-op on rainbow-cat, so it lives here rather than in a
@@ -122,7 +123,8 @@ init-silver-fox:
 	setup-sleep-panel			\
 	install-extras				\
 	install-silver-fox		\
-	runners silver-fox
+	runners silver-fox	\
+	factory-server silver-fox
 
 # silver-fox system-level tweaks that need root (e.g. keyboard backlight timeout)
 install-silver-fox:
@@ -838,6 +840,31 @@ pull-repos:
 install-factory:
 	just --justfile ~/me/factory/justfile install
 	@echo "PASS install-factory"
+
+# The factory's pages, one server per device: `beet serve --watch` over ~/me/factory as a
+# service of this account, always on. Its entry, `~/me/factory/main.bsx`, fixes the port
+# and says what it serves, and `scripts/<device>/factory.env` the address it listens on.
+# It runs the `beet` installed from ~/me/beet (`just install-cli` there), so a new beet
+# reaches it by `systemctl --user restart factory-server`. Rerun after editing the
+# recipe: it restarts the service only when its unit changed.
+#
+# serve the factory's pages on this device, always on
+factory-server device:
+	#!/usr/bin/env bash
+	set -euo pipefail
+	env="{{ justfile_directory() }}/scripts/{{ device }}/factory.env"
+	[[ -f $env ]] || { echo "factory-server: $env is missing" >&2; exit 1; }
+	beet=$(command -v beet) || { echo "factory-server: no beet on PATH, run just install-cli in ~/me/beet" >&2; exit 1; }
+	unit=~/.config/systemd/user/factory-server.service
+	wanted=$(printf '[Unit]\nDescription=Factory pages, beet serve over ~/me/factory\n\n[Service]\nWorkingDirectory=%%h/me/factory\nEnvironmentFile=%s\nExecStart=%s serve --server=http --watch\nRestart=on-failure\nRestartSec=10\n\n[Install]\nWantedBy=default.target' "$env" "$beet")
+	if [[ ! -f $unit || $(<"$unit") != "$wanted" ]]; then
+		mkdir -p "$(dirname "$unit")" && echo "$wanted" >"$unit"
+		systemctl --user daemon-reload
+		systemctl --user restart factory-server.service
+		echo "+ factory-server.service written and restarted"
+	fi
+	systemctl --user enable --now --quiet factory-server.service
+	echo "PASS factory-server"
 
 # pull a repository, discarding errors
 pull-repo repo *args:

@@ -71,6 +71,8 @@ It also holds the fallback auto-mirror rule (`output = ""`), which catches whate
 
 **`envs-device.lua`** sets `LIBVA_DRIVER_NAME=iHD`, overriding the session-wide `nvidia` value that Omarchy's nvidia.lua exports whenever any Turing-or-newer NVIDIA GPU is present. Required from the shared `hyprland.lua` right after `hypr.envs`. The header comment carries the measurements. `__GLX_VENDOR_LIBRARY_NAME=nvidia` is deliberately left alone for now: measured with a GLX probe on Xwayland, it makes every X11 GL app render on the A2000 with direct rendering, which works but wakes the dGPU; set it to `mesa` in the same file if X11 apps should default to the iGPU.
 
+**`scripts/silver-fox/factory.env`** has the factory's pages listen on this machine alone, a laptop joining networks that are not the operator's, read by `just factory-server silver-fox`.
+
 ### `scripts/silver-fox/install.sh` is currently a no-op
 
 Both of its root-level fixes are inert on this hardware, and both are kept anyway:

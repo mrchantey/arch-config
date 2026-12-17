@@ -51,6 +51,8 @@ OS and home share one drive, the same layout as silver-fox. The runners' drives 
 
 **`scripts/rainbow-cat/runners.conf`** maps `/runners/r1` to `r10` onto the drives above, read by `just runners rainbow-cat`.
 
+**`scripts/rainbow-cat/factory.env`** has the factory's pages listen on every interface, so a phone on the home network reads them, read by `just factory-server rainbow-cat`. `install.sh` opens their port to `192.168.86.0/24` alone.
+
 **`scripts/rainbow-cat/install.sh`** (`just install-rainbow-cat`) keeps the G903's Lightspeed receiver on `hid-generic`, see Traps.
 
 **`scripts/rainbow-cat/startup.sh`** sets the BRIO's mic gain at login, then opens Zed on `~/me/beet` on workspace 1.
