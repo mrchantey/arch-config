@@ -6,7 +6,8 @@
 #   disk-cleanup.sh prune [--dry-run] [PATH..]          clear cargo intermediates and user caches
 #
 # PATH limits sweep and prune to the cargo profiles under it, ie one worktree
-# (default ~/me); prune then leaves the user caches alone.
+# (default ~/me and each runner's cache, `/runners/*/cache`); prune then leaves
+# the user caches alone.
 #
 # Cargo never collects its own garbage: a profile keeps every unit it ever built
 # in `build/<crate>/<hash>`, one per feature set, profile and dependency variant,
@@ -26,7 +27,8 @@
 # `target/` is not cargo's alone: beet keeps tofu work dirs (`target/infra`,
 # whose state lives in S3), dev TLS certs, local stores and sometimes downloads
 # there, so never `rm -rf target`. Both work only inside a cargo profile dir, ie
-# any dir holding `.cargo-lock`, keeping the final binaries beside them so
+# any dir holding `.cargo-lock`, or `.cargo-build-lock` where cargo's build-dir
+# is split from its target, as in a runner's `cache/build`, keeping the final binaries beside them so
 # symlinks like ~/.cargo/bin/beet still run, and holding the profile's cargo
 # locks so no build starts mid-delete. A profile whose lock a running build or
 # rust-analyzer check holds is skipped.
@@ -40,6 +42,9 @@ set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 # where cargo targets are searched for, unless paths are given
 roots=("$HOME/me")
+for cache in /runners/*/cache; do
+	if [[ -d $cache ]]; then roots+=("$cache"); fi
+done
 # cargo intermediates inside a profile dir, all rebuildable; older cargo keeps
 # fingerprints and per-crate output in `.fingerprint` and `deps` instead
 intermediates=(deps build examples incremental .fingerprint)
@@ -90,6 +95,9 @@ survey() {
 	# Keep partial results from unreadable dirs and consume the full pipeline under pipefail.
 	{ du -xh --max-depth=3 "$HOME" 2>/dev/null || true; } | sort -h -r | awk '$1 ~ /[GT]$/ && count++ < 40'
 	echo
+	echo "## Runners"
+	{ du -sh /runners/*/* 2>/dev/null || true; } | sort -h -r
+	echo
 	echo "## Cargo profile dirs"
 	find_profiles | xargs -r -d '\n' du -sh 2>/dev/null | sort -h -r
 	echo
@@ -131,12 +139,16 @@ prune() {
 	echo "  sudo journalctl --vacuum-size=500M          # journal"
 }
 
-# every cargo profile dir under $roots, one per line
+# every cargo profile dir under $roots, one per line; a split build-dir's
+# profiles sit under `cache/build` in a runner
 find_profiles() {
-	find "${roots[@]}" \
-		\( -name .git -o -name node_modules \
-		-o \( -path '*/target/*' \( -name deps -o -name build -o -name examples -o -name incremental \) \) \) -prune \
-		-o -type f -name .cargo-lock -printf '%h\n' 2>/dev/null || true
+	{
+		find "${roots[@]}" \
+			\( -name .git -o -name node_modules \
+			-o \( \( -path '*/target/*' -o -path '*/cache/build/*' \) \
+			\( -name deps -o -name build -o -name examples -o -name incremental \) \) \) -prune \
+			-o -type f \( -name .cargo-lock -o -name .cargo-build-lock \) -printf '%h\n' 2>/dev/null || true
+	} | sort -u
 }
 
 # runs `$2 <profile>` while holding the profile's cargo locks, skipping a profile cargo

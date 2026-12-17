@@ -118,10 +118,32 @@ sync_factory() {
 }
 
 # every checkout under ~/me, main repos and linked worktrees alike, skipping
-# anything nested in a checkout's .agents, target or node_modules
+# anything nested in a checkout's .agents, target or node_modules, then each
+# runner's clones, in its `repos/` and never its `cache/`
 find_checkouts() {
-	find "$HOME/me" -maxdepth 5 \( -name .agents -o -name target -o -name node_modules -o -name .git \) -prune \
-		-name .git -printf '%h\0' | LC_ALL=C sort -z
+	{
+		find "$HOME/me" -maxdepth 5 \( -name .agents -o -name target -o -name node_modules -o -name .git \) -prune \
+			-name .git -printf '%h\0'
+		for repos in /runners/*/repos; do
+			if [[ -d $repos ]]; then find "$repos" -mindepth 2 -maxdepth 2 -name .git -printf '%h\0'; fi
+		done
+	} | LC_ALL=C sort -z
+}
+
+# a checkout's path in the prefix: below ~, or `runners/..` for a runner's
+rel_of() {
+	case $1 in
+		/runners/*) echo "${1#/}" ;;
+		*) echo "${1#"$HOME"/}" ;;
+	esac
+}
+
+# where a path in the prefix is restored to, the inverse of rel_of
+dest_of() {
+	case $1 in
+		runners/*) echo "/$1" ;;
+		*) echo "$HOME/$1" ;;
+	esac
 }
 
 is_owned() { git -C "$1" remote -v | grep -Eq "$owner_re"; }
@@ -138,16 +160,13 @@ survey() {
 		((count == 0)) || attention+=("$name: $count local commits on no remote, not backed up since the repo is not ours")
 		return
 	fi
-	if is_worktree "$dir"; then
-		# a linked worktree shares its main repo's branches, pushed there; a
-		# detached HEAD's commits are reachable only from the copied .git
-		if ! git -C "$dir" symbolic-ref -q HEAD >/dev/null; then
-			count=$(git -C "$dir" rev-list --count HEAD --not --remotes)
-			((count == 0)) || local_only+=("$name: $count commits on its detached HEAD")
-		fi
-		return
+	# a detached HEAD's commits, a worktree's or a runner clone's, are reachable only from the copied .git
+	if ! git -C "$dir" symbolic-ref -q HEAD >/dev/null; then
+		count=$(git -C "$dir" rev-list --count HEAD --not --remotes)
+		((count == 0)) || local_only+=("$name: $count commits on its detached HEAD")
 	fi
-	push_branches "$dir"
+	# a linked worktree shares its main repo's branches, pushed there
+	is_worktree "$dir" || push_branches "$dir"
 }
 
 # Fast-forwards every branch that is ahead of its upstream on one of our
@@ -200,7 +219,7 @@ egress() {
 # hides that lives nowhere else. Theirs: only what is ours in it, and nothing
 # at all when that is nothing.
 stage_checkout() {
-	local dir=$1 dest="$stage/${1#"$HOME"/}" paths
+	local dir=$1 dest="$stage/$(rel_of "$1")" paths
 	paths=$(mktemp)
 	staged_paths "$dir" | LC_ALL=C sort -zu >"$paths"
 	if [[ -s $paths ]]; then
@@ -333,12 +352,14 @@ run_saved() {
 	esac
 }
 
-# Pulls a device's prefix and lays it over ~. By default it only fills in what
-# is missing, safe on a live machine. --replace is for a fresh one, whose `just
-# init` has already cloned: each checkout the backup holds replaces the local
-# one, which is kept beside it as `<path>.pre-restore`.
+# Pulls a device's prefix and lays it over ~, its runners over /runners. By
+# default it only fills in what is missing, safe on a live machine. --replace is
+# for a fresh one, whose `just init` has already cloned: each checkout the
+# backup holds replaces the local one, which is kept beside it as
+# `<path>.pre-restore`. A runner is restored only once `just runners` has
+# mounted it.
 restore() {
-	local device=$1 replace=${2:-} src dir entry mode path
+	local device=$1 replace=${2:-} src dir dest entry mode path checkouts=()
 	src="${XDG_CACHE_HOME:-$HOME/.cache}/backup-restore/$device"
 	mkdir -p "$state" "$repo_dir/target/restore/$device"
 	run_bin beet "backup/pull/$device"
@@ -346,16 +367,27 @@ restore() {
 	rm -rf "$src"
 	mkdir -p "${src%/*}"
 	mv "$repo_dir/target/restore/$device" "$src"
-	if [[ $replace == --replace ]]; then
-		while IFS= read -r -d '' dir; do
-			dir=${dir#"$src"/}
-			if [[ -e $HOME/$dir ]]; then mv "$HOME/$dir" "$HOME/$dir.pre-restore"; fi
-		done < <(find "$src/me" -maxdepth 6 -name .git -printf '%h\0')
-	fi
-	cp -a --reflink=auto --update=none "$src/." "$HOME/"
-	# what S3 cannot hold, symlinks and executable bits, from each checkout's index
 	while IFS= read -r -d '' dir; do
-		dir="$HOME/${dir#"$src"/}"
+		checkouts+=("$(dest_of "${dir#"$src"/}")")
+	done < <(find "$src/me" "$src/runners" -maxdepth 6 -name .git -printf '%h\0' 2>/dev/null)
+	if [[ $replace == --replace ]]; then
+		for dir in "${checkouts[@]}"; do
+			if [[ -e $dir ]]; then mv "$dir" "$dir.pre-restore"; fi
+		done
+	fi
+	for dir in "$src"/runners/*; do
+		[[ -d $dir ]] || continue
+		dest=/runners/${dir##*/}
+		if [[ -w $dest ]]; then
+			cp -a --reflink=auto --update=none "$dir/." "$dest/"
+		else
+			echo "skipped $dest, not mounted: run just runners <device> first, then restore again" >&2
+		fi
+	done
+	find "$src" -mindepth 1 -maxdepth 1 ! -name runners -exec cp -a --reflink=auto --update=none -t "$HOME/" {} +
+	# what S3 cannot hold, symlinks and executable bits, from each checkout's index
+	for dir in "${checkouts[@]}"; do
+		[[ -d $dir ]] || continue
 		while IFS= read -r -d '' entry; do
 			mode=${entry%% *}
 			path=${entry#*$'\t'}
@@ -364,7 +396,7 @@ restore() {
 				100755) if [[ -f $dir/$path ]]; then chmod +x "$dir/$path"; fi ;;
 			esac
 		done < <(git -C "$dir" ls-files -s -z)
-	done < <(find "$src/me" -maxdepth 6 -name .git -printf '%h\0')
+	done
 	# a restored machine may back up over its prefix from here on
 	[[ -f $state/last-run ]] || echo restored >"$state/last-run"
 	echo "restored $device into $HOME from $src"

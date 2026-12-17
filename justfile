@@ -88,7 +88,8 @@ init-rainbow-cat:
 	init												\
 	stow-device rainbow-cat	\
 	install-extras					\
-	install-rainbow-cat
+	install-rainbow-cat			\
+	runners rainbow-cat
 
 # Stop a closed lid from suspending the machine while it is on mains power.
 # Laptop-only and a no-op on rainbow-cat, so it lives here rather than in a
@@ -101,6 +102,14 @@ install-logind:
 install-av-dev:
 	bash scripts/install-av-dev.sh
 
+# Mount this device's runners at /runners/rN from scripts/<device>/runners.conf (how: the script's header)
+runners device:
+	bash scripts/runners.sh apply {{device}}
+
+# DESTRUCTIVE: wipe one drive named in scripts/<device>/runners.conf and give it to runners, asks for its serial; a drive already formatted for runners is left alone
+runners-format device drive:
+	bash scripts/runners.sh format {{device}} {{drive}}
+
 # rainbow-cat system-level tweaks that need root (e.g. Lightspeed receiver drag fix)
 install-rainbow-cat:
 	bash scripts/rainbow-cat/install.sh
@@ -112,7 +121,8 @@ init-silver-fox:
 	stow-device silver-fox	\
 	setup-sleep-panel			\
 	install-extras				\
-	install-silver-fox
+	install-silver-fox		\
+	runners silver-fox
 
 # silver-fox system-level tweaks that need root (e.g. keyboard backlight timeout)
 install-silver-fox:
@@ -155,7 +165,8 @@ init-silver-fox-sudo:
 	setup-voxtype		\
 	install-rust		\
 	install-extras		\
-	install-silver-fox
+	install-silver-fox	\
+	runners silver-fox
 	@echo "PASS init-silver-fox-sudo"
 
 # apply the default (dark) theme. Firewatch is pinned for both themes via the

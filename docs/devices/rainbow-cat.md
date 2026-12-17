@@ -2,9 +2,9 @@
 
 The standing record of `rainbow-cat`: measured hardware, the per-device config and why it is the way it is, what was replaced, and the machine-specific traps. Read it before changing anything under `stow/hypr-rainbow-cat/` or `scripts/rainbow-cat/`, and update it whenever the machine's hardware or device config changes.
 
-A self-built tower, originally a Windows gaming and streaming machine, now running Omarchy with Windows kept on its own drive for dual boot. The NVIDIA card is the compositing GPU, so unlike silver-fox there is no hybrid graphics to work around.
+A self-built tower, originally a Windows gaming and streaming machine, now running Omarchy alone: Windows kept its own drive for dual boot until 2026-12-17, when that drive went to the runners. The NVIDIA card is the compositing GPU, so unlike silver-fox there is no hybrid graphics to work around.
 
-**The Hardware and Disks tables were measured on the machine on 2026-11-16.** The Original build list is the purchase record and was not re-verified item by item.
+**The Hardware table was measured on the machine on 2026-11-16, the Disks table on 2026-12-17.** The Original build list is the purchase record and was not re-verified item by item.
 
 ## Hardware
 
@@ -28,12 +28,12 @@ A self-built tower, originally a Windows gaming and streaming machine, now runni
 
 | Device | Size | Role |
 | --- | --- | --- |
-| Samsung 870 QVO 2TB, serial `S5SUNG0N806690H` | 1.8T | **live system**: `/boot` plus LUKS + btrfs root and home, booted by Limine |
-| Samsung 970 EVO 500GB NVMe, serial `S466NX0K437659N` | 465.8G | **Windows**, booted by Windows Boot Manager. Never format it |
-| Samsung 860 EVO 1TB, serial `S4FMNF0M813843P` | 931.5G | `media-windows`, NTFS, not mounted |
+| Samsung 870 QVO 2TB, serial `S5SUNG0N806690H` | 1.8T | **live system**: `/boot` plus LUKS + btrfs root and home, booted by Limine. Also runners `r7` to `r10` |
+| Samsung 970 EVO 500GB NVMe, serial `S466NX0K437659N` | 465.8G | runners `r1` and `r2`, LUKS `runners-nvme` + btrfs |
+| Samsung 860 EVO 1TB, serial `S4FMNF0M813843P` | 931.5G | runners `r3` to `r6`, LUKS `runners-ssd` + btrfs |
 | Samsung 860 EVO 500GB, serial `S3YANB0K153198X` | 465.8G | `media-linux`, exFAT, not mounted |
 
-OS and home share one drive, the same layout as silver-fox. SATA letters (`sda`, `sdb`, ..) are assigned in probe order, so match on serial or use `/dev/disk/by-id/`, never a node.
+OS and home share one drive, the same layout as silver-fox. The runners' drives were Windows and the NTFS `media-windows` until 2026-12-17, both wiped for them. Which drive holds which runner is `scripts/rainbow-cat/runners.conf`, and how a drive is given to runners, unlocked and mounted is the header of `scripts/runners.sh`. SATA letters (`sda`, `sdb`, ..) are assigned in probe order, so match on serial or use `/dev/disk/by-id/`, never a node.
 
 ## Per-device config, and why
 
@@ -48,6 +48,8 @@ OS and home share one drive, the same layout as silver-fox. SATA letters (`sda`,
 **`input-device.lua`** sets `left_handed = true` for the mouse.
 
 **`layout-device.lua`** opens new windows as a centered master column with slaves flanking it across the wide screen (`orientation = "center"`, `new_status = "slave"`). Required after the shared `looknfeel.lua` so it wins.
+
+**`scripts/rainbow-cat/runners.conf`** maps `/runners/r1` to `r10` onto the drives above, read by `just runners rainbow-cat`.
 
 **`scripts/rainbow-cat/install.sh`** (`just install-rainbow-cat`) keeps the G903's Lightspeed receiver on `hid-generic`, see Traps.
 
@@ -65,7 +67,7 @@ Browser calls used to raise this gain and leave it raised; the fix is in [chromi
 | --- | --- | --- |
 | Graphics card | MSI GeForce GTX 1080 Gaming X 8GB ($849, [mwave](https://www.mwave.com.au/product/msi-geforce-gtx-1080-gaming-x-8gb-video-card-ab83036)) | NVIDIA GeForce RTX 3080 Ti 12GB |
 | Main monitor | Acer XB280HK 28" 4K G-Sync, preceded by an XB281HK ($499, [mwave](https://www.mwave.com.au/product/acer-xb281hk-28-4k-uhd-gsync-widescreen-gaming-monitor-ab88364)) | Samsung C49RG9x ultrawide |
-| System drive | Windows only, on the 970 EVO | Omarchy on the 870 QVO 2TB, Windows kept on the 970 EVO |
+| System drive | Windows only, on the 970 EVO | Omarchy on the 870 QVO 2TB; the 970 EVO kept Windows until 2026-12-17, then went to the runners |
 
 ## Original build
 
@@ -104,7 +106,7 @@ Omarchy `4.5.0-3` (`omarchy-version`), kernel `7.2.15-1-omarchy`, NVIDIA driver 
 
 ## Traps
 
-- **Never format the NVMe.** `nvme0n1` is the Windows install, not spare space; Omarchy lives on the 870 QVO.
+- **Never format the `media-linux` SSD or the 870 QVO.** Only the two drives `runners.conf` names are the runners' to wipe, by `just runners-format`, which matches each by serial.
 - **The G903 drops drags mid-flight under `hid-logitech-dj`.** The driver turns the receiver's sub-second RF link-loss notification into a null report that releases every held button. `install.sh` stops the module loading by any path (`install ... /bin/true`, since a bare `blacklist` is still autoloaded via the HID modalias) and rebinds the receiver to `hid-generic`. The cost is no battery reporting through the receiver.
 - **The shell froze on the first unlock after every suspend**, from 2026-11-13 to 2026-11-18 on driver 615.78.08 (open modules, `NVreg_UseKernelSuspendNotifiers=1`), until the `quickshell` wrapper above disabled explicit sync for it on 2026-11-18; the next resume logged no semsurf error and the shell unlocked normally. The bar stops updating and `omarchy restart shell` fails after two minutes with "did not become ready". It is not CPU load: the system is idle while one `QSGRenderThread` pins a core inside `libnvidia-eglcore` (in `QOpenGLContext::makeCurrent`), and the main thread waits on it, so IPC (including `quickshell kill`) is never served and the replacement `quickshell -n` refuses to start beside it. Sleep-lock draws the lock surface about 150ms before logind suspends, and on resume nvidia-drm logs `Failed to register auto-value-update on pre-wait value for sync FD semaphore surface`: that frame's fence never signals, and unlocking tears down the lock surface onto it. Diagnose with `journalctl -k -b | grep semsurf` and `top -H -p $(pgrep -x quickshell)`. Recover with `pkill -TERM -x quickshell`; the original `omarchy-launch-shell` relaunches it within a second.
 - **The lock screen looks like it won't wake.** While locked, Omarchy's lock blanks every display 5s after the last input (`idleBlankTimer` in `/usr/share/omarchy/shell/plugins/lock/Service.qml`, hardcoded). The C49RG9x takes about 4s to come out of standby, so a single keypress shows the lock for about a second before it blanks again, which reads as a failed resume. The machine is awake and the password field takes input while dark, so typing the password unlocks regardless.

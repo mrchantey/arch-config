@@ -34,12 +34,12 @@ You are an agent in some repo and a build failed with "No space left on device".
 
 ### The script handles it
 
-- `sweep`: cargo build units nothing has used for a day (6h once the disk is 85% full), in every profile under `~/me`, including git worktrees and scratch crates in `.agents/tmp`.
+- `sweep`: cargo build units nothing has used for a day (6h once the disk is 85% full), in every profile under `~/me`, including git worktrees and scratch crates in `.agents/tmp`, and under each runner's `/runners/*/cache`.
 - `prune`: every cargo intermediate, then mise versions no config requests, the uv cache's unused entries, the npm cache, yay's AUR clones.
 
 ### Delete without asking
 
-- A cargo target dir whose path is not under `~/me`, ie a stray `CARGO_TARGET_DIR` from an abandoned setup: check nothing in `~/.cargo/config.toml`, `~/.bashrc` or a repo's `.cargo/config.toml` points at it, then delete it whole.
+- A cargo target dir whose path is not under `~/me` or a runner's `cache/`, ie a stray `CARGO_TARGET_DIR` from an abandoned setup: check nothing in `~/.cargo/config.toml`, `~/.bashrc` or a repo's `.cargo/config.toml` points at it, then delete it whole.
 - A second sccache dir that is not `$SCCACHE_DIR`.
 - A cargo `target/` inside a retired or archived checkout, but only its cargo profile dirs, never the checkout's notes or state.
 

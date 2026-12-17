@@ -44,7 +44,7 @@ Quattro's `default/hypr/nvidia.lua` does **not** detect the hybrid setup. It onl
 
 ## Disks
 
-Two NVMes are fitted and the OS lives on the **larger** one. Omarchy was reinstalled onto the KIOXIA on 2026-09-14 so that OS and home share one drive, the same layout as rainbow-cat, and this repo carries no storage scripts.
+Two NVMes are fitted and the OS lives on the **larger** one. Omarchy was reinstalled onto the KIOXIA on 2026-09-14 so that OS and home share one drive, the same layout as rainbow-cat. Runners `r1` to `r4` are btrfs subvolumes of the KIOXIA's root, mapped in `scripts/silver-fox/runners.conf`, see the header of `scripts/runners.sh`.
 
 | Device | Size | Slot | Role |
 | --- | --- | --- | --- |
