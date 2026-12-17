@@ -4,7 +4,7 @@ User skills and agent settings for every agent runtime on the machine. Stow skip
 
 ## Two owners
 
-The global instructions and the skills that run plans (`phased-plan-author`, `phased-plan-execute`, `worktree-provision`) are the factory repo's, `~/me/factory/.agents/`, private and cloned by `just pull-repos`. Its own `just install`, run here as `just install-factory`, links them into place, and this repo names none of its files. This package holds every other user skill.
+The global instructions and the skills that run plans (`phased-plan-author`, `phased-plan-execute`, `runner-provision`) are the factory repo's, `~/me/factory/.agents/`, private and cloned by `just pull-repos`. Its own `just install`, run here as `just install-factory`, links them into place, and this repo names none of its files. This package holds every other user skill.
 
 ## One set of instructions
 
