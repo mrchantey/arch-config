@@ -3,7 +3,7 @@
 #
 #   launch-here <class-regex> <new-window-flag> <command> [args...]
 #
-# Single-instance apps (Chrome, Zed, Nautilus, Element) hand a second invocation
+# Single-instance apps (Chrome, Zed, Element) hand a second invocation
 # to the already-running process over an IPC socket instead of starting a new
 # one. That process then places the payload -- a URL, a file, a folder -- in
 # whichever of its windows was activated last, which is routinely on a workspace

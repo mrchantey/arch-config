@@ -33,8 +33,8 @@ x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 x-scheme-handler/mailto=org.mozilla.Thunderbird.desktop
 # Text goes to Zed. Omarchy's /usr/share/applications/mimeapps.list points the
 # first block below at nvim.desktop, and this file is the user layer that
-# overrides it. Two resolvers read this file and they differ. gio (Nautilus,
-# GTK) types files by shared-mime-info glob and walks the type's ancestry, so
+# overrides it. Two resolvers read this file and they differ. gio (GTK
+# apps) types files by shared-mime-info glob and walks the type's ancestry, so
 # text/plain alone would catch json, python and friends there, but a registered
 # app for a specific type beats the parent's default, which is why
 # text/markdown (omawrite) and xml (chrome) are spelled out. xdg-open on

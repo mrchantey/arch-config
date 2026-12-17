@@ -631,12 +631,7 @@ stow-symlinks-init:
 	@echo "INIT stow-symlinks"
 	just stow-symlinks
 
-# Keep Nautilus's other config and user scripts outside the repo.
-stow-nautilus:
-	stow --no-folding -d stow -vt ~ nautilus
-
-
-stow-symlinks: stow-nautilus
+stow-symlinks:
 	# Keep ~/.thunderbird real so generated profiles and passwords never land in git.
 	python3 scripts/thunderbird.py prepare
 	# hyprland.lua is special: a LIVE Hyprland regenerates a default *stub* the

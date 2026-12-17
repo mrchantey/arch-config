@@ -158,7 +158,7 @@ end
 -- that file it silently falls back to foot.
 
 hl.unbind("SUPER + F") -- was: Full screen
-o.bind("SUPER + F", "File manager", "uwsm app -- nautilus --new-window")
+o.bind("SUPER + F", "File manager", { omarchy = "files" })
 o.bind("SUPER + B", "Browser", browser .. ' --profile-directory="Default"')
 o.bind("SUPER + W", "Browser (work)", browser .. ' --profile-directory="Profile 2"')
 o.bind("SUPER + N", "Editor", "omarchy-launch-editor")
