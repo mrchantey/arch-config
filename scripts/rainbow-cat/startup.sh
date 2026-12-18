@@ -13,5 +13,3 @@ sleep 0.1
 sleep 0.1
 # quattro's hyprctl takes Lua, not the old bare-word dispatcher syntax.
 hyprctl dispatch "hl.dsp.focus({ workspace = '1' })"
-sleep 0.1
-zed ~/me/beet

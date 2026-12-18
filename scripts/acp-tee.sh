@@ -57,7 +57,9 @@ log="$dir/${name}-$$.ndjson"
 # a subagent talking to its parent rather than the agent talking to you.
 # The filter writes only to the log and never to its own stdout: it shares that stdout with
 # tee, so anything it printed would land in Zed's stream twice.
-exec "$@" > >(tee --output-error=warn-nopipe >(exec awk -v out="$log" '
+# The agent runs in agents.slice (stow/systemd) rather than Zed's cgroup, so what it starts is
+# capped there. A scope execs in place, keeping the pid that names the log and the stdio.
+exec systemd-run --user --scope --quiet --slice=agents.slice "$@" > >(tee --output-error=warn-nopipe >(exec awk -v out="$log" '
 	/"sessionUpdate":"agent_message_chunk"/ {
 		if ($0 !~ /parentToolUseId/) { print >> out; fflush(out); brk = 0 }
 		next

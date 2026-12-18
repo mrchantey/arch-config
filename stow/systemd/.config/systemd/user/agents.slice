@@ -1,0 +1,11 @@
+# Every coding agent and everything it starts (builds, containers, VMs), capped below the
+# machine so a runaway is killed in here rather than starving the desktop. A launcher puts an
+# agent here with `systemd-run --user --scope --slice=agents.slice`; an environment with its
+# own limit nests beneath as `agents-<name>.slice`, which systemd parents to this one by name.
+# Percentages are of physical RAM, so one file fits every device.
+[Unit]
+Description=Coding agents and what they start
+
+[Slice]
+MemoryHigh=80%
+MemoryMax=90%

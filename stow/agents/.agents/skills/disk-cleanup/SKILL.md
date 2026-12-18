@@ -34,7 +34,7 @@ You are an agent in some repo and a build failed with "No space left on device".
 
 ### The script handles it
 
-- `sweep`: cargo build units nothing has used for a day (6h once the disk is 85% full), in every profile under `~/me`, including git worktrees and scratch crates in `.agents/tmp`, and under each runner's `/runners/*/cache`.
+- `sweep`: cargo build units nothing has used for a day (6h once its drive is 85% full), in every profile under `~/me`, including git worktrees and scratch crates in `.agents/tmp`, and under each runner's `/runners/*/cache`.
 - `prune`: every cargo intermediate, then mise versions no config requests, the uv cache's unused entries, the npm cache, yay's AUR clones.
 
 ### Delete without asking

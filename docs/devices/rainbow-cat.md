@@ -55,7 +55,7 @@ OS and home share one drive, the same layout as silver-fox. The runners' drives 
 
 **`scripts/rainbow-cat/install.sh`** (`just install-rainbow-cat`) keeps the G903's Lightspeed receiver on `hid-generic`, see Traps.
 
-**`scripts/rainbow-cat/startup.sh`** sets the BRIO's mic gain at login, then opens Zed on `~/me/beet` on workspace 1.
+**`scripts/rainbow-cat/startup.sh`** sets the BRIO's mic gain at login and focuses workspace 1.
 
 ## Microphone and camera
 

@@ -16,7 +16,8 @@
 #
 # `sweep` deletes those: every unit no build within the last N hours used,
 # directly or as a dependency (how that is told: the header of sweep.py). N
-# defaults to 24, or 6 once the disk is 85% full. A timer runs it hourly
+# defaults to 24, or 6 once the profile's own drive is 85% full, a runner's
+# drive being filled by its runners alone. A timer runs it hourly
 # (`install-disk-sweep-timer` in arch-config's justfile), so it never needs a
 # manual run unless the disk fills faster than that. A swept unit an agent wants
 # back costs a rebuild, the sccache in $SCCACHE_DIR turning most of it into hits.
@@ -109,8 +110,11 @@ survey() {
 sweep() {
 	local before profile
 	before=$(free_bytes)
-	[[ -n "$hours" ]] || hours=$(default_hours)
-	echo "sweep: units unused for ${hours}h"
+	if [[ -n $hours ]]; then
+		echo "sweep: units unused for ${hours}h"
+	else
+		echo "sweep: units unused for 24h, or 6h on a drive 85% full"
+	fi
 	while IFS= read -r profile; do
 		locked "$profile" sweep_profile
 	done < <(find_profiles)
@@ -184,7 +188,7 @@ sweep_profile() {
 	fi
 	local flags=()
 	$dry_run && flags+=(--dry-run)
-	python3 -I "$here/sweep.py" "$profile" "$hours" "${flags[@]}" || echo "failed: sweep $profile"
+	python3 -I "$here/sweep.py" "$profile" "${hours:-$(default_hours "$profile")}" "${flags[@]}" || echo "failed: sweep $profile"
 }
 
 prune_profile() {
@@ -197,10 +201,10 @@ prune_profile() {
 	fi
 }
 
-# 24h, or 6h once the disk is 85% full
+# 24h, or 6h once the drive holding a path is 85% full
 default_hours() {
 	local used
-	used=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+	used=$(df --output=pcent "$1" | tail -1 | tr -dc '0-9')
 	if ((used >= 85)); then echo 6; else echo 24; fi
 }
 
