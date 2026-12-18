@@ -159,6 +159,11 @@ end
 
 hl.unbind("SUPER + F") -- was: Full screen
 o.bind("SUPER + F", "File manager", { omarchy = "files" })
+-- Highlighted path (or the focused window's dir) in Folio / a terminal, opening a
+-- file too, see the header of scripts/open-selection.sh.
+hl.unbind("SUPER + ALT + F") -- was: Full width
+o.bind("SUPER + ALT + F", "Open selection in file manager", "~/me/arch-config/scripts/open-selection.sh files")
+o.bind("SUPER + ALT + T", "Open selection in terminal", "~/me/arch-config/scripts/open-selection.sh terminal")
 o.bind("SUPER + B", "Browser", browser .. ' --profile-directory="Default"')
 o.bind("SUPER + W", "Browser (work)", browser .. ' --profile-directory="Profile 2"')
 o.bind("SUPER + N", "Editor", "omarchy-launch-editor")
