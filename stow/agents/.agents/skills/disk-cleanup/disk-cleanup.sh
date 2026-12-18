@@ -5,14 +5,14 @@
 #   disk-cleanup.sh sweep [--hours N] [--dry-run] [PATH..]   delete stale cargo build units
 #   disk-cleanup.sh prune [--dry-run] [PATH..]          clear cargo intermediates and user caches
 #
-# PATH limits sweep and prune to the cargo profiles under it, ie one worktree
+# PATH limits sweep and prune to the cargo profiles under it, ie one checkout
 # (default ~/me and each runner's cache, `/runners/*/cache`); prune then leaves
 # the user caches alone.
 #
 # Cargo never collects its own garbage: a profile keeps every unit it ever built
 # in `build/<crate>/<hash>`, one per feature set, profile and dependency variant,
 # so targets grow until the disk fills. Beet's targets gain about 100G a day per
-# active worktree, nearly all of it variants no build uses anymore.
+# active checkout or runner, nearly all of it variants no build uses anymore.
 #
 # `sweep` deletes those: every unit no build within the last N hours used,
 # directly or as a dependency (how that is told: the header of sweep.py). N

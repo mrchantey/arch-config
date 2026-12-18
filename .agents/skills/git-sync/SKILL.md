@@ -130,10 +130,10 @@ If it exists, follow the receiving steps in the `device-handoff` skill: run its 
 
 ### 7. Sync the factory repo
 
-An agent syncs what it wrote in `~/me/factory` as it stops, and this sweeps whatever was left, ie by a session that ended early (`phased-plan-execute`, "The trees"). The script never takes the factory's own `.agents/`, its skills and the global instructions: report a change there, never commit it.
+An agent syncs what it wrote in `~/me/factory` as it stops, and this sweeps whatever was left, ie by a session that ended early (`plan-execute`). The script never takes the factory's own `.agents/`, its skills and the global instructions: report a change there, never commit it.
 
 ```sh
-~/.agents/skills/phased-plan-execute/factory-sync.sh -m "$(hostname): git-sync"
+~/me/factory/.agents/scripts/factory-sync.sh -m "$(hostname): git-sync"
 ```
 
 A refusal is a conflict with another machine's plan edits: report it, never discard either side.

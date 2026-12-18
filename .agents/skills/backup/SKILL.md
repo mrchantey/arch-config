@@ -46,4 +46,4 @@ On the replacement, after `just init` (which clones the repos and builds what th
 3. In each restored repo, `git fetch` brings the remotes up to date, and `git status` should show only the uncommitted work that was backed up.
 4. Once satisfied, delete the `*.pre-restore` dirs and `~/.cache/backup-restore`. The next `just backup` uploads normally, since the restore cleared the first-run guard.
 
-`just restore` without `--replace` only fills in missing files, never overwriting, so it is safe on a live machine, ie to recover a deleted `.agents/plans` file, provided it was deleted after the last backup. Once a backup has pruned it, it survives only as a noncurrent version for 90 days.
+`just restore` without `--replace` only fills in missing files, never overwriting, so it is safe on a live machine, ie to recover a deleted plan file under `~/me/factory/plans`, provided it was deleted after the last backup. Once a backup has pruned it, it survives only as a noncurrent version for 90 days.

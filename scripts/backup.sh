@@ -103,11 +103,11 @@ is_due() {
 	[[ $(<"$last") != ok ]] && ((age > 3 * 3600))
 }
 
-# The factory repo is the one checkout committed on the user's behalf: its plans,
-# memory and reports are a sync medium every tree writes to, never a reviewed
+# The factory repo is the one checkout committed on the user's behalf: its plans
+# and archive are a sync medium every session writes to, never a reviewed
 # history. The script leaves its own .agents, skills held for review, alone.
 sync_factory() {
-	local script="$HOME/me/factory/.agents/skills/phased-plan-execute/factory-sync.sh"
+	local script="$HOME/me/factory/.agents/scripts/factory-sync.sh"
 	if $dry_run; then
 		pushed+=("factory synced (dry run)")
 	elif "$script" -m "$host: backup" >/dev/null; then

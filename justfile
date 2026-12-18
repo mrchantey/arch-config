@@ -33,7 +33,7 @@ init:
 	install-cursor-theme
 	chmod +x scripts/*/startup.sh
 
-# Put the cross-worktree build queue on PATH without replacing Cargo.
+# Put the build queue every checkout and runner shares on PATH without replacing Cargo.
 install-cargo-queue:
 	chmod +x scripts/cargo-queue.sh
 	mkdir -p ~/.local/bin
@@ -839,7 +839,7 @@ pull-repos:
 	@echo "PASS pull-repos"
 
 # The factory repo (~/me/factory, private, cloned by pull-repos) holds the
-# phased-plan skills and the global agent instructions, and links them into
+# plan skills and the global agent instructions, and links them into
 # ~/.agents, ~/.claude and ~/.codex itself. See stow/agents/README.md.
 install-factory:
 	just --justfile ~/me/factory/justfile install
@@ -932,7 +932,7 @@ backup *args:
 disk-cleanup *args:
 	stow/agents/.agents/skills/disk-cleanup/disk-cleanup.sh {{ args }}
 
-# An hourly sweep of the cargo build units nothing has used for a day, so worktree
+# An hourly sweep of the cargo build units nothing has used for a day, so checkout and runner
 # targets stop growing until the disk fills (header of the disk-cleanup skill's
 # script). Niced and idle-IO, and it skips a profile a build is holding.
 #
