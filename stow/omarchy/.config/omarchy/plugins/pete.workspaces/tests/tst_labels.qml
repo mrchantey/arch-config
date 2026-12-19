@@ -41,6 +41,26 @@ TestCase {
     verify(Labels.projectName("x".repeat(1000)).length <= 512)
   }
 
+  function test_zedLabel_data() {
+    return [
+      { tag: "runner", title: "beet — /runners/r2/repos/beet/src/lib.rs", expected: "r2 beet" },
+      { tag: "two-digit-runner", title: "beet — /runners/r10/repos/beet/src/lib.rs", expected: "r10 beet" },
+      { tag: "runner-root", title: "scratch — /runners/r3", expected: "r3 scratch" },
+      { tag: "outside-runners", title: "arch-config — /home/pete/me/arch-config/justfile", expected: "arch-config" },
+      { tag: "nested-runners", title: "beet — /home/pete/runners/r1/lib.rs", expected: "beet" },
+      { tag: "not-a-runner", title: "beet — /runners/r1x/lib.rs", expected: "beet" },
+      { tag: "relative", title: "beet — runners/r1/lib.rs", expected: "beet" },
+      { tag: "no-file", title: "beet", expected: "beet" },
+      { tag: "separator-in-path", title: "beet — /runners/r4/repos/beet/a — b.md", expected: "r4 beet" },
+      { tag: "welcome", title: "Zed — /runners/r1/x", expected: "" },
+      { tag: "empty", title: "", expected: "" }
+    ]
+  }
+
+  function test_zedLabel(data) {
+    compare(Labels.zedLabel(data.title), data.expected)
+  }
+
   function test_appName_data() {
     return [
       { tag: "chrome", className: "google-chrome", desktopName: "Google Chrome", expected: "Chrome" },
@@ -138,6 +158,10 @@ TestCase {
     compare(Labels.buttonLabel(10, "", false), "0")
     compare(Labels.buttonLabel(2, "arch-config", true), "2")
     compare(Labels.buttonLabel(1, "🌱".repeat(30), false), "1 " + "🌱".repeat(23) + "…")
+    compare(Labels.buttonWords(3, "r2 beet", false).join("|"), "3|r2|beet")
+    compare(Labels.buttonWords(1, "beet, beet_egress", false).join("|"), "1|beet,|beet_egress")
+    compare(Labels.buttonWords(4, "", false).join("|"), "4")
+    compare(Labels.buttonWords(3, "r2 beet", true).join("|"), "3")
     var markup = '<img src="https://example.invalid/tracker">'
     compare(Labels.safeText(markup), '‹img src="https://example.invalid/tracker"›')
     var maliciousApp = Labels.appName({}, markup)
@@ -162,6 +186,10 @@ TestCase {
     reactiveWindow.title = "beet — second.txt"
     compare(reactiveLabel, "beet")
     reactiveWindow.title = "beet — third.txt"
+    compare(reactiveLabel, "beet")
+    reactiveWindow.title = "beet — /runners/r2/repos/beet/fourth.txt"
+    compare(reactiveLabel, "r2 beet")
+    reactiveWindow.title = "beet"
     compare(reactiveLabel, "beet")
     reactiveWindow.workspace = { id: 3 }
     compare(reactiveLabel, "")

@@ -4,10 +4,26 @@ function isZed(window) {
     || /^(dev\.zed\.Zed(?:-Preview)?|zed)$/i.test(info.initialClass || "")
 }
 
+// Zed titles read `${projectName} — ${filePath}` (window_title_format in stow/zed's
+// settings.json), the path absent without an active file.
 function projectName(title) {
   var project = String(title || "").split(" — ")[0].trim()
   if (project === "Zed" || project === "Empty Project") return ""
   return project.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 512)
+}
+
+// the runner holding the active file, ie `r2` for `/runners/r2/repos/beet/src/lib.rs`
+function runnerName(title) {
+  var path = String(title || "").split(" — ").slice(1).join(" — ").trim()
+  var match = /^\/runners\/(r\d+)(?:\/|$)/.exec(path)
+  return match ? match[1] : ""
+}
+
+// the project, prefixed by its runner when it has one, ie `r2 beet`
+function zedLabel(title) {
+  var project = projectName(title)
+  var runner = project ? runnerName(title) : ""
+  return runner ? runner + " " + project : project
 }
 
 function appName(window, desktopName) {
@@ -39,7 +55,7 @@ function labelForGroup(windows, group, groupCount, recent, resolveAppName) {
     if (!window.workspace || window.workspace.id < 1) continue
     if ((window.workspace.id - 1) % groupCount + 1 !== group) continue
     var zed = isZed(window)
-    var name = (zed ? projectName(window.title) : "") || resolveAppName(window)
+    var name = (zed ? zedLabel(window.title) : "") || resolveAppName(window)
     if (!name) continue
     var priority = zed ? 0 : 1
 
@@ -64,6 +80,11 @@ function buttonLabel(group, name, vertical) {
   var characters = name.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || []
   var shortName = characters.length > 24 ? characters.slice(0, 23).join("") + "…" : name
   return number + " " + shortName
+}
+
+// the label's words, drawn with faded dots between them so spaces only part buttons
+function buttonWords(group, name, vertical) {
+  return buttonLabel(group, name, vertical).split(" ").filter(function(word) { return word !== "" })
 }
 
 // Shared shell text sinks can change with updates; never hand them markup.

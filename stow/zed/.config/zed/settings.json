@@ -41,6 +41,9 @@
 			"type": "registry",
 		},
 	},
+	// the active file's absolute path names the runner on the bar, see
+	// stow/omarchy/.config/omarchy/plugins/pete.workspaces/README.md
+	"window_title_format": "${projectName}${separator}${filePath}",
 	"restore_on_startup": "empty_tab",
 	"cli_default_open_behavior": "new_window",
 	"git_panel": {

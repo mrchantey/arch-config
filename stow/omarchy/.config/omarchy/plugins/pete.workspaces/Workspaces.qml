@@ -92,11 +92,14 @@ BarWidget {
         required property int modelData
 
         readonly property string workspaceLabel: Labels.labelForGroup(Hyprland.toplevels.values, modelData, root.groupCount, root.recentWindows, root.appName)
+        readonly property var words: Labels.buttonWords(modelData, workspaceLabel, root.vertical)
         readonly property bool occupied: root.occupied(modelData)
         readonly property bool focused: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id > 0 && root.groupOf(Hyprland.focusedWorkspace.id) === modelData
 
         bar: root.bar
-        text: Labels.safeText(Labels.buttonLabel(modelData, workspaceLabel, root.vertical))
+        // sizes the button, the words below draw it with faded dots
+        text: Labels.safeText(words.join("·"))
+        labelVisible: false
         tooltipText: Labels.safeText((modelData === 10 ? "0" : String(modelData)) + (workspaceLabel ? " " + workspaceLabel : ""))
         active: focused
         activeColor: Color.accent
@@ -106,6 +109,56 @@ BarWidget {
         fixedWidth: root.vertical ? root.barSize : (workspaceLabel ? -1 : Style.space(20))
         fixedHeight: root.barSize
         onPressed: function() { root.showGroup(modelData) }
+
+        // Stands in for the shell's plain text label, keeping its figure
+        // centering, active color fade and press shrink.
+        Row {
+          id: wordRow
+          anchors.centerIn: parent
+          anchors.verticalCenterOffset: root.vertical ? 0 : (metrics.descent - metrics.ascent + metrics.tightBoundingRect("0").height) / 2
+          scale: button.pressScale
+
+          property real activeBlend: button.active ? 1 : 0
+          readonly property color ink: Util.mix(button.foreground, button.activeColor, activeBlend)
+
+          Behavior on activeBlend {
+            enabled: !root.bar || root.bar.foregroundAnimationEnabled
+            NumberAnimation { duration: Style.duration(160) }
+          }
+
+          Repeater {
+            model: button.words
+
+            Row {
+              id: word
+              required property string modelData
+              required property int index
+
+              Text {
+                visible: word.index > 0
+                text: "·"
+                opacity: 0.35
+                color: wordRow.ink
+                font: metrics.font
+                renderType: Text.NativeRendering
+              }
+
+              Text {
+                text: word.modelData
+                textFormat: Text.PlainText
+                color: wordRow.ink
+                font: metrics.font
+                renderType: Text.NativeRendering
+              }
+            }
+          }
+        }
+
+        FontMetrics {
+          id: metrics
+          font.family: button.fontFamily
+          font.pixelSize: button.fontSize
+        }
 
         Rectangle {
           anchors.bottom: parent.bottom
