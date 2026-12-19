@@ -742,8 +742,8 @@ stow-symlinks:
 	voxtype								\
 	xcompose								\
 	zed
-	# agents.slice and the session's OOM policy. Unfolded, since systemd ignores a drop-in
-	# directory that is itself a symlink.
+	# agents.slice, the oomtest group, and the session's and crash watcher's drop-ins. Unfolded,
+	# since systemd ignores a drop-in directory that is itself a symlink.
 	stow --no-folding -d stow -vt ~ systemd
 	systemctl --user daemon-reload || true
 	# Profile directory names are device-local; link the shared startup prefs into the default.

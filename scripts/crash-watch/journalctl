@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# journalctl as omarchy-crash-watch sees it, first on its PATH alone (the drop-in
+# `stow/systemd/.config/systemd/user/omarchy-crash-watch.service.d/oomtest.conf`): the real
+# journalctl with every entry naming a unit of the oomtest group dropped, ie a test's planned
+# kill. The watcher reads one JSON entry per line, so the filter passes anything else through
+# whole, and flushes each line so a real kill is announced as it happens.
+set -o pipefail
+/usr/bin/journalctl "$@" | jq -c --unbuffered 'select((.USER_UNIT? // "") | tostring | startswith("oomtest-") | not)'

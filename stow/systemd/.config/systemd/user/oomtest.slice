@@ -1,0 +1,17 @@
+# The group for out-of-memory kills caused on purpose, ie a test proving an environment's
+# memory ceiling kills what crosses it. Any project's such test starts its unit here, named
+# with the group's prefix:
+#
+#   systemd-run --user --scope --slice=oomtest.slice --unit=oomtest-<id> -p MemoryMax=64M -- ..
+#
+# The journal records only the killed unit's name, so the `oomtest-` prefix is how a watcher
+# tells a planned kill from a real one: omarchy-crash-watch skips these (its drop-in beside
+# this file), so a passing test raises no desktop toast, while an unplanned kill anywhere
+# else still does. The ceiling below is a backstop for a test whose own is missing, and no
+# swap keeps a planned kill quick.
+[Unit]
+Description=Out-of-memory kills caused on purpose, ie by tests
+
+[Slice]
+MemoryMax=2G
+MemorySwapMax=0
