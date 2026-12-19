@@ -103,6 +103,10 @@ install-logind:
 install-av-dev:
 	bash scripts/install-av-dev.sh
 
+# beet_infra's isolation engines and their tests: podman, socat, subordinate ids, the user's systemd (why: the script)
+install-environments:
+	bash scripts/install-environments.sh
+
 # Mount this device's runners at /runners/rN from scripts/<device>/runners.conf (how: the script's header)
 runners device:
 	bash scripts/runners.sh apply {{device}}
@@ -286,6 +290,7 @@ init-sudo:
 	just install-apps-init
 	just install-logind
 	just install-av-dev
+	just install-environments
 
 # Run commands that must not be done as sudo
 init-user:
