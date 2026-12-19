@@ -7,6 +7,8 @@
 #   subordinate ids runs a rootless podman inside.
 # - socat: the test fixture's tool, the client reaching the gateway from inside
 #   an environment whose network is closed.
+# - aria2: hakoniwa's own suite fetches through `aria2c`, and beet_fork's
+#   `just test`, which the nightly runs, runs that suite for its fork.
 # - shadow's `newuidmap` and `newgidmap` with the user's subordinate id ranges in
 #   `/etc/subuid` and `/etc/subgid`: rootless podman, and a `sandbox` declaring
 #   `UserIds::Subordinate`, map them. `useradd` assigns a range, but a user made
@@ -21,7 +23,7 @@ set -euo pipefail
 user=$(id -un)
 count=65536
 
-sudo pacman -S --noconfirm --needed podman shadow socat
+sudo pacman -S --noconfirm --needed podman shadow socat aria2
 
 # the first id past every range already assigned, never below the login.defs minimum
 next_free() {

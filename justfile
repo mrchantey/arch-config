@@ -813,6 +813,7 @@ pull-files:
 # `atproto` feature is never enabled here.
 write_repositories := "
 mrchantey/beet
+mrchantey/beet_fork
 mrchantey/beet_atproto
 mrchantey/beet_egress
 mrchantey/beet_esp
