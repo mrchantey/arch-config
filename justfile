@@ -567,17 +567,13 @@ install-mise-tools:
 	# our STOWED .bashrc, i.e. editing a tracked file on every run. That line only
 	# prepends ~/.local/bin, which .bashrc already does for itself.
 	UV_NO_MODIFY_PATH=1 omarchy-install-dev-env python
-	# Self-updating ~/.local/bin wrappers: each run does `mise use -g` then `mise x`, so
-	# the tool upgrades itself. These names are remove-preinstalls' allowlist.
+	# Self-updating ~/.local/bin links, each a tool by name: each run does `mise use -g`
+	# then `mise x`, so the tool upgrades itself, and the coding agents run in agents.slice.
+	# The list, and why it is ours rather than omarchy's, is in scripts/mise-tool.sh.
 	# `cf` must be spelled `npm:cf` -- mise's bare `cf` in the registry is Cloud Foundry,
 	# not Cloudflare. `codex` resolves to aqua:openai/codex, the CLI's standalone release
 	# binary; the desktop app is the separate `openai-codex-desktop` package, never installed.
-	omarchy-mise-install claude
-	omarchy-mise-install codex
-	omarchy-mise-install gh
-	omarchy-mise-install npm:wrangler wrangler
-	omarchy-mise-install npm:cf cf
-	omarchy-mise-install npm:skills skills
+	bash scripts/mise-tool.sh --link
 	# ACP adapter for the Zed agent panel. Zed can install this itself, but only for a
 	# "type": "registry" agent — we run it as "type": "custom" behind scripts/acp-tee.sh
 	# so the reply stream can be tapped for read-aloud, which means we own the install.

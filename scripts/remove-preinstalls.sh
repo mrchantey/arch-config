@@ -15,8 +15,9 @@
 #     before adding a new preinstall, and hypr/helpers.lua before binding their keys
 #   - the shipped launchers, removed by name so a web app the user made survives
 #   - the mise wrappers, detected by shape rather than listed, so a new agent omarchy
-#     adds is caught without this file changing. The ones `just install-mise-tools`
-#     writes are the allowlist.
+#     adds is caught without this file changing. Ours are links to scripts/mise-tool.sh,
+#     which this never takes for a wrapper, and their names are the allowlist, so one a
+#     machine still holds as a wrapper from before survives until `--link` replaces it.
 #
 # hyprland.lua also sets _G.omarchy_preinstalled_bindings = false, so the preinstall
 # keybinds are off by config whatever the flag says. LibreOffice is kept: `just
@@ -33,7 +34,7 @@ STATE_DIR="$HOME/.local/state/omarchy"
 # Shipped launchers to leave in place.
 KEEP_LAUNCHERS=("Discord" "Google Maps" "YouTube" "Disk Usage")
 
-# mise wrappers written by `just install-mise-tools`; every other wrapper is omarchy's.
+# the tools scripts/mise-tool.sh links; every other wrapper is omarchy's.
 KEEP_WRAPPERS=(claude codex gh wrangler cf skills)
 
 # omarchy's own preinstall package set (bin/omarchy-remove-preinstalls), unioned across
