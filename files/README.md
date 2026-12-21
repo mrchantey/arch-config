@@ -20,4 +20,4 @@ The v4l2loopback module's boot load (`modules-load.d`), its options (`modprobe.d
 
 ## esp/
 
-A udev rule opening the USB-UART bridges on ESP32 dev boards' UART port (CH340, CH343, CH9102, CP210x) and a firmware's own serial port on a chip's native USB (Espressif's vendor id `303a`, ie M5Stack's UiFlow2) to the seat's user, installed by `just install-rust` beside probe-rs's rules, which cover the ESP32-S3's native USB-JTAG (`303a:1001`). Without it `espflash` cannot open `/dev/ttyUSB0` or `/dev/ttyACM0`, which belong to `uucp`.
+The udev rules opening an ESP32 board's USB to the seat's user and to `wheel`, installed by `just install-rust`: the ESP32-S3's native USB-JTAG (`303a:1001`), the USB-UART bridges on a dev board's UART port (CH340, CH343, CH9102, CP210x) and a firmware's own serial port on a chip's native USB (Espressif's vendor id `303a`, ie M5Stack's UiFlow2). Without them `probe-rs` cannot open the JTAG and `espflash` cannot open `/dev/ttyUSB0` or `/dev/ttyACM0`, which belong to `uucp`. The file's header says why probe-rs's own rules are not used.

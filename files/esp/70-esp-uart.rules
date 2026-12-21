@@ -1,6 +1,13 @@
-# The USB-UART bridges on ESP32 dev boards' UART port, for the seat's user, so
-# espflash and serial monitors reach a board without the uucp group. The
-# ESP32-S3's native USB-JTAG (303a:1001) is covered by probe-rs's rules.
+# An ESP32 board's USB, for the seat's user and for wheel, which reaches a
+# runner's session off the seat, so probe-rs, espflash and serial monitors
+# reach a board without the uucp group.
+#
+# The ESP32-S3's native USB-JTAG, which probe-rs flashes and reads RTT over.
+# probe-rs's own rules file is not installed: every rule in it names the
+# plugdev group, which Arch does not have, so udev drops them. Matched on the
+# device's own attributes (ATTR), since ATTRS did not fire for it.
+SUBSYSTEM=="usb", ATTR{idVendor}=="303a", ATTR{idProduct}=="1001", MODE="0660", GROUP="wheel", TAG+="uaccess"
+# The USB-UART bridges on a dev board's UART port.
 # CH340
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", MODE="0660", TAG+="uaccess"
 # CH343, CH9102
