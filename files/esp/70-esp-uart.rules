@@ -1,6 +1,6 @@
 # The USB-UART bridges on ESP32 dev boards' UART port, for the seat's user, so
 # espflash and serial monitors reach a board without the uucp group. The
-# ESP32-S3's native USB-JTAG (303a) is covered by probe-rs's rules.
+# ESP32-S3's native USB-JTAG (303a:1001) is covered by probe-rs's rules.
 # CH340
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", MODE="0660", TAG+="uaccess"
 # CH343, CH9102
@@ -8,3 +8,6 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", MODE="0660"
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", MODE="0660", TAG+="uaccess"
 # CP210x
 SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", MODE="0660", TAG+="uaccess"
+# Espressif's vendor id, a firmware's own USB serial port on a chip's native
+# USB: M5Stack's UiFlow2 (303a:832b), any TinyUSB CDC firmware (303a:4001)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", MODE="0660", TAG+="uaccess"
