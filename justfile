@@ -304,7 +304,17 @@ init-user:
 	just install-user-apps-init
 	just pull-repos
 	just install-factory
+	just install-linger
 	just pull-assets
+
+# The user's systemd manager starts at boot and outlives a logout and a compositor crash, so
+# `agents.slice` and every agent session in it (the factory's `session.sh`) keep running
+# with nobody logged in. Without it the manager, and every agent with it, ends with the
+# desktop session. Polkit lets a user set their own linger, so no sudo.
+install-linger:
+	loginctl enable-linger
+	loginctl show-user "$USER" -p Linger | grep -qx Linger=yes
+	@echo "PASS install-linger"
 
 # omarchy's preinstalled apps, launchers and agent wrappers go first, so nothing below
 # installs on top of them. The lists, and why, live in the script.

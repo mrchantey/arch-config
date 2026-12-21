@@ -5,7 +5,8 @@
 # `agents-<runner>.slice`, which systemd parents to this one by name: the factory's
 # `plan.sh` moves the harness driving a plan there, and beet's engines start each process in
 # a scope of its own beside it, holding its environment's ceiling (beet_infra's
-# `EnvironmentUnit`). Percentages are of physical RAM, so one file fits every device.
+# `EnvironmentUnit`). Percentages are of physical RAM, so one file fits every device. The
+# manager holding this slice lingers (`just install-linger`), so an agent here outlives a logout.
 [Unit]
 Description=Coding agents and what they start
 

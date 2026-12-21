@@ -33,3 +33,11 @@ The factory now names a review reply's draft `<n>-draft.md`, which its `.gitigno
 - [ ] (ask first) tell each plan's session on this machine waiting on a review that its draft is now `<n>-draft.md`, submitted with `mv` and no `git add -f`
 
 Verify: `git -C ~/me/factory ls-files --others -- 'plans/*/*/reviews/*/*-reply.md'` prints nothing, and `git -C ~/me/factory status --short plans` shows no draft.
+
+## 2026-12-21 agents outlive a logout (from rainbow-cat)
+
+The user's systemd manager now lingers, starting at boot and outliving a logout and a compositor crash, so `agents.slice` and the factory's headless agent sessions keep running with nobody logged in (the `install-linger` recipe's comment). Polkit lets a user set their own linger, so no sudo.
+
+- [ ] `just install-linger`
+
+Verify: `loginctl show-user "$USER" -p Linger` answers `Linger=yes`.
