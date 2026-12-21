@@ -23,3 +23,13 @@ The factory's phase 3.12 samples each runner's cost and the machine's pressure f
 - [ ] `mkdir -p ~/.cache/self-care && (systemctl --user is-active -q self-care-sample || systemd-run --user --unit=self-care-sample --slice=agents.slice --setenv=SELF_CARE=$HOME/.cache/self-care "$(printf '%s' ~/me/factory/plans/*/software-factory/scripts/self-care/sample.sh)")`, starts the sampler beneath `agents.slice`
 
 Verify: `systemctl --user is-active self-care-sample` answers `active`, and after a minute `~/.cache/self-care/samples.tsv` holds a `machine` row.
+
+## 2026-12-21 review drafts named apart (from rainbow-cat)
+
+The factory now names a review reply's draft `<n>-draft.md`, which its `.gitignore` ignores, and submits it by renaming it `<n>-reply.md`, so its inbox reads only submitted replies (the factory's `.agents/skills/plan-execute/review.md`, from factory-dashboard phase 1). A draft open here under the old name would no longer be ignored once the factory's pull lands, so it is renamed and its `.agents/reply.md` links follow it.
+
+- [ ] `git -C ~/me/factory pull --ff-only`, fetches the new `.gitignore` and skills
+- [ ] `cd ~/me/factory && git check-ignore -q plans/a/b/reviews/c/1-draft.md && git ls-files --others -- 'plans/*/*/reviews/*/*-reply.md' | while read -r reply; do draft=${reply%-reply.md}-draft.md; [[ -e $draft ]] && { echo "left $reply"; continue; }; mv -n -- "$reply" "$draft"; for link in /runners/*/repos/*/.agents/reply.md ~/me/*/.agents/reply.md; do [[ -L $link && $(readlink "$link") == "$PWD/$reply" ]] && ln -sfn -- "$PWD/$draft" "$link"; done; echo "renamed $draft"; done`, renames each open draft and moves its links, doing nothing until the pull has brought the new ignore rule
+- [ ] (ask first) tell each plan's session on this machine waiting on a review that its draft is now `<n>-draft.md`, submitted with `mv` and no `git add -f`
+
+Verify: `git -C ~/me/factory ls-files --others -- 'plans/*/*/reviews/*/*-reply.md'` prints nothing, and `git -C ~/me/factory status --short plans` shows no draft.
