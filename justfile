@@ -864,8 +864,10 @@ install-factory:
 # service of this account, always on. Its entry, `~/me/factory/main.bsx`, fixes the port
 # and says what it serves, and `scripts/<device>/factory.env` the address it listens on.
 # It runs the `beet` installed from ~/me/beet (`just install-cli` there), so a new beet
-# reaches it by `systemctl --user restart factory-server`. Rerun after editing the
-# recipe: it restarts the service only when its unit changed.
+# reaches it by `systemctl --user restart factory-server`. It holds no display, whatever the
+# session imported into the user manager, so it serves alike from boot and after a login and
+# beet runs it on its headless runner. Rerun after editing the recipe: it restarts the
+# service only when its unit changed.
 #
 # serve the factory's pages on this device, always on
 factory-server device:
@@ -875,7 +877,7 @@ factory-server device:
 	[[ -f $env ]] || { echo "factory-server: $env is missing" >&2; exit 1; }
 	beet=$(command -v beet) || { echo "factory-server: no beet on PATH, run just install-cli in ~/me/beet" >&2; exit 1; }
 	unit=~/.config/systemd/user/factory-server.service
-	wanted=$(printf '[Unit]\nDescription=Factory pages, beet serve over ~/me/factory\n\n[Service]\nWorkingDirectory=%%h/me/factory\nEnvironmentFile=%s\nExecStart=%s serve --server=http --watch\nRestart=on-failure\nRestartSec=10\n\n[Install]\nWantedBy=default.target' "$env" "$beet")
+	wanted=$(printf '[Unit]\nDescription=Factory pages, beet serve over ~/me/factory\n\n[Service]\nWorkingDirectory=%%h/me/factory\nEnvironmentFile=%s\nUnsetEnvironment=DISPLAY WAYLAND_DISPLAY\nExecStart=%s serve --server=http --watch\nRestart=on-failure\nRestartSec=10\n\n[Install]\nWantedBy=default.target' "$env" "$beet")
 	if [[ ! -f $unit || $(<"$unit") != "$wanted" ]]; then
 		mkdir -p "$(dirname "$unit")" && echo "$wanted" >"$unit"
 		systemctl --user daemon-reload

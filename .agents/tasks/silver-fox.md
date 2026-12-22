@@ -41,3 +41,11 @@ The user's systemd manager now lingers, starting at boot and outliving a logout 
 - [ ] `just install-linger`
 
 Verify: `loginctl show-user "$USER" -p Linger` answers `Linger=yes`.
+
+## 2026-12-22 the factory server holds no display (from rainbow-cat)
+
+`factory-server.service` now unsets `DISPLAY` and `WAYLAND_DISPLAY` (the `factory-server` recipe's comment), so beet serves the factory on its headless runner whether the service started at boot or after a login. With the desktop's display it ran beet's windowless winit loop, where a change took 30 to 70 s to reach a page against under a second headless (the factory's `plans/running/factory-dashboard/record.md`, phase 1.1).
+
+- [ ] `just factory-server silver-fox`, rewrites the unit and restarts the service where it exists, or installs it where it does not yet
+
+Verify: `tr '\0' '\n' </proc/$(systemctl --user show -p MainPID --value factory-server)/environ | grep -c DISPLAY` prints 0, and `http://localhost:7337/` answers.
