@@ -868,6 +868,8 @@ mrchantey/beet_atproto
 mrchantey/beet_egress
 mrchantey/beet_esp
 mrchantey/beet_eval
+mrchantey/beet_linux
+mrchantey/beet_yoto
 mrchantey/beetmash
 mrchantey/arch-config
 mrchantey/factory
