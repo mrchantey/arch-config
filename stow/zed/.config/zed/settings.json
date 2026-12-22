@@ -25,7 +25,6 @@
 			},
 			"favorite_config_option_values": {
 				"model": [
-     "opus",
      "fable"
     ],
     "mode": ["auto", "bypassPermissions"],
@@ -39,6 +38,20 @@
 		// args pointing at opencode's own ACP entry point.
 		"opencode": {
 			"type": "registry",
+		},
+		// beet's own agent, `examples/thread/acp_agent.bsx` of the operator's beet checkout,
+		// run by its release build (`~/.cargo/bin/beet`), tapped like claude's. Its sessions
+		// are stored under the project's `target/acp_agent`.
+		"beet": {
+			"type": "custom",
+			"command": "/home/pete/me/arch-config/scripts/acp-tee.sh",
+			"args": [
+				"/home/pete/.cargo/bin/beet",
+				"--package=fs:~/me/beet/examples/thread",
+				"--entry=acp_agent.bsx",
+				"--server=acp",
+			],
+			"env": { "ACP_TEE_NAME": "beet" },
 		},
 	},
 	// the active file's absolute path names the runner on the bar, see
