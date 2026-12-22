@@ -1,0 +1,14 @@
+# What each runner costs and how full the machine is, a row a minute (the script's header).
+# Installed by `just install-machine-health-sampler`, started at boot by the user's linger.
+[Unit]
+Description=Sample each runner's cost and the machine's pressure once a minute
+
+[Service]
+Slice=agents.slice
+ExecStart=%h/me/arch-config/scripts/machine-health-sample.sh
+Restart=always
+RestartSec=60
+Nice=10
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,13 @@
+# Ahead of the night, so the index the nightly runner pulls holds every machine's sessions. A
+# machine off at one catches up when it boots, an ingest of its saved build being cheap
+# (docs/timers.md), and is only behind until then.
+[Unit]
+Description=Ingest and push this machine's sessions and samples nightly at one
+
+[Timer]
+OnCalendar=*-*-* 01:00:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

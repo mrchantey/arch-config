@@ -15,15 +15,6 @@ Verify: `just --justfile ~/me/beet_fork/justfile --working-directory ~/me/beet_f
 
 Verify: `readlink ~/.local/bin/codex` names `scripts/mise-tool.sh`, `claude --version` answers, and a `codex` started from a terminal shows `agents.slice` in `cat /proc/$(pgrep -nx codex)/cgroup`.
 
-## 2026-12-21 a week of pressure sampled (from rainbow-cat)
-
-The factory's phase 3.12 samples each runner's cost and the machine's pressure for a week on both machines, rainbow-cat's since 2026-12-20 (the factory's `plans/*/software-factory/reports/self-care.md`, item 153, and the header of its `scripts/self-care/sample.sh`). The sampler is transient until phase 3.13 makes it a standing service, so a logout or reboot ends it; rerun the start step after one.
-
-- [ ] `git -C ~/me/factory pull --ff-only`, fetches the sampler
-- [ ] `mkdir -p ~/.cache/self-care && (systemctl --user is-active -q self-care-sample || systemd-run --user --unit=self-care-sample --slice=agents.slice --setenv=SELF_CARE=$HOME/.cache/self-care "$(printf '%s' ~/me/factory/plans/*/software-factory/scripts/self-care/sample.sh)")`, starts the sampler beneath `agents.slice`
-
-Verify: `systemctl --user is-active self-care-sample` answers `active`, and after a minute `~/.cache/self-care/samples.tsv` holds a `machine` row.
-
 ## 2026-12-21 review drafts named apart (from rainbow-cat)
 
 The factory now names a review reply's draft `<n>-draft.md`, which its `.gitignore` ignores, and submits it by renaming it `<n>-reply.md`, so its inbox reads only submitted replies (the factory's `.agents/skills/plan-execute/review.md`, from factory-dashboard phase 1). A draft open here under the old name would no longer be ignored once the factory's pull lands, so it is renamed and its `.agents/reply.md` links follow it.
@@ -49,3 +40,25 @@ Verify: `loginctl show-user "$USER" -p Linger` answers `Linger=yes`.
 - [ ] `just factory-server silver-fox`, rewrites the unit and restarts the service where it exists, or installs it where it does not yet
 
 Verify: `tr '\0' '\n' </proc/$(systemctl --user show -p MainPID --value factory-server)/environ | grep -c DISPLAY` prints 0, and `http://localhost:7337/` answers.
+
+## 2026-12-23 the night's beet released, sessions and machine health on timers (from rainbow-cat)
+
+Silver-fox's nightly now releases a green night's beet as a binary on the tag's GitHub release, which every machine downloads hourly and at boot, never compiling (`beet-release.timer`, docs/timers.md). Each machine ingests and pushes its own and its runners' sessions and its machine-health samples at one each night (`egress.timer`, `backup.sh egress`), and samples its pressure from boot (`machine-health-sample.service`, header of `scripts/machine-health-sample.sh`), replacing phase 3.12's transient `self-care-sample`. The nightly runner tests every repository downstream of beet (the factory's README, "The nightly test").
+
+- [ ] `~/.agents/skills/runner-provision/provision.sh /runners/nightly beet_fork beet_egress beet_atproto beet_linux beetmash`, clones the night's new repositories beside the three it holds
+- [ ] `gh auth status`, the night uploads its release with it; (ask first) `gh auth login` if it is signed out
+- [ ] `systemctl --user stop self-care-sample 2>/dev/null || true`, stops phase 3.12's transient sampler if it runs here, its samples left in `~/.cache/self-care`
+- [ ] `just install-machine-health-sampler`
+- [ ] `just install-egress-timer`
+- [ ] `just install-beet-release-timer`
+
+Verify: `systemctl --user is-active machine-health-sample` answers `active` and after a minute `~/.local/state/machine-health/silver-fox/$(date +%F).tsv` holds a `machine` row, `systemctl --user list-timers egress.timer beet-release.timer` lists both, and `/runners/nightly/repos` holds the eight repositories the README names.
+
+## after the first released night: a beet from the night, and both machines in one index (from rainbow-cat)
+
+Not before the factory's `nightly/` holds a report whose `**Tag.**` line says its beet is released, and rainbow-cat has completed its own section of this date; until then leave this section for a later sync. It proves what rainbow-cat could not alone: a second machine installing the night's binary, and a sample from each machine in one index.
+
+- [ ] `systemctl --user start beet-release`, installs the night's binary
+- [ ] (ask first, billed by the GB retrieved) `cd ~/me/beet_egress && beet-egress pull records`, the segments of every machine without their blobs
+
+Verify: `cat ~/.local/state/beet-release/installed` names the newest released tag, `~/.cargo/bin/beet` is a file rather than a link, `beet --help` answers, `systemctl --user is-active factory-server` answers `active`, and in `~/me/beet_egress` after a `beet-egress ingest pete --live`, `sqlite3 data.db 'SELECT DISTINCT host FROM machine_health_samples'` lists both `rainbow-cat` and `silver-fox`.

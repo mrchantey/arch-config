@@ -1,0 +1,12 @@
+# Hourly, so a night's binary is installed within the hour of its release, and at boot for a
+# machine that was off: a download, never a build (docs/timers.md).
+[Unit]
+Description=Install beet's latest released nightly binary hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

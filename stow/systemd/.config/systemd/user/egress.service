@@ -1,0 +1,13 @@
+# This machine's sessions and samples into beet_egress's store and pushed, the dumps left for the
+# one machine that ingests them (`backup.sh egress`, its `egress` step). Installed by
+# `just install-egress-timer`.
+[Unit]
+Description=Ingest and push this machine's sessions and samples through beet_egress
+
+[Service]
+Type=oneshot
+Slice=agents.slice
+# a login shell, for the PATH the profile sets
+ExecStart=/usr/bin/bash -lc 'exec "$HOME/me/arch-config/scripts/backup.sh" egress'
+Nice=19
+IOSchedulingClass=idle

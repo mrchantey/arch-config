@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Back up this device: sync the factory repo, push what git can push, ingest Claude Code sessions
-# through beet_egress, then mirror what git cannot hold into this device's
+# Back up this device: sync the factory repo, push what git can push, ingest this machine's
+# sessions and samples through beet_egress, then mirror what git cannot hold into this device's
 # prefix of the private `arch-config--shared--backup` bucket, laid out as the
 # home directory (`silver-fox/me/beet/.agents/..`).
 #
 #   backup.sh [--if-due] [--dry-run] [--first]   back up, printing a report
 #   backup.sh restore <device> [--replace]        lay a device's prefix over ~, see restore()
+#   backup.sh egress                              the egress step alone, see egress()
 #
 #   --if-due   only run when one is due: 23h after the last run, or 3h after a
 #              failed one. The hourly `backup.timer` passes it.
@@ -28,6 +29,8 @@ owner_re='github\.com[:/]mrchantey/'
 if_due=false
 dry_run=false
 first=false
+# whether a missing or week-old saved build is rebuilt first, which the egress step alone never does
+build=true
 pushed=()
 local_only=()
 attention=()
@@ -41,6 +44,21 @@ main() {
 		restore)
 			[[ -n ${2:-} ]] || { echo "usage: backup.sh restore <device> [--replace]" >&2; exit 2; }
 			restore "$2" "${3:-}"
+			return
+			;;
+		egress)
+			# the sessions alone, ahead of the night (`egress.timer`), after any backup in
+			# flight, whose saved build it runs and never rebuilds: a timer catching up at boot
+			# does cheap work alone (docs/timers.md)
+			build=false
+			mkdir -p "$state"
+			exec 9>"$state/lock"
+			flock 9
+			egress
+			echo "egress: $egress_status"
+			section Failed "${failures[@]}"
+			section "Needs attention" "${attention[@]}"
+			[[ $egress_status == ok ]]
 			return
 			;;
 	esac
@@ -199,14 +217,16 @@ push_branches() {
 		--format='%(refname:short)|%(upstream:short)|%(upstream:remotename)|%(upstream:remoteref)|%(upstream:track)')
 }
 
-# Claude Code transcripts, whose record is beet_egress's own bucket rather than
-# this one. Ingesting is append only and verified lossless before it writes.
+# This machine's live sources, its own and its runners' Claude Code and Codex
+# sessions and its machine-health samples, whose record is beet_egress's own bucket
+# rather than this one, the dumps left for the one machine that ingests them.
+# Ingesting is append only and verified lossless before it writes.
 egress() {
 	if [[ ! -d $egress_dir ]]; then
-		attention+=("no ~/me/beet_egress checkout, Claude Code sessions not ingested")
+		attention+=("no ~/me/beet_egress checkout, sessions not ingested")
 	elif $dry_run; then
 		egress_status="skipped, dry run"
-	elif run_bin beet-egress ingest pete --source=claude-code && run_bin beet-egress push; then
+	elif run_bin beet-egress ingest pete --live && run_bin beet-egress push; then
 		egress_status=ok
 	else
 		egress_status=failed
@@ -314,6 +334,11 @@ run_bin() {
 	local name=$1
 	shift
 	local bin="$state/bin/$name"
+	if ! $build; then
+		[[ -x $bin ]] || { attention+=("no saved $name build, the next backup builds it"); return 1; }
+		run_saved "$name" "$@"
+		return
+	fi
 	if [[ ! -x $bin || -n $(find "$bin" -mtime +7) ]]; then
 		build_bin "$name" || [[ -x $bin ]] || return 1
 	fi

@@ -8,3 +8,21 @@
 - [ ] (ask first) `sudo udevadm control --reload && sudo udevadm trigger`, applies them to plugged boards
 
 Verify: with a board on its USB port, `probe-rs list` shows `ESP JTAG -- 303a:1001` without `(inaccessible)`, and `espflash --version` answers.
+
+## 2026-12-23 the night's beet released, sessions and machine health on timers (from rainbow-cat)
+
+Each machine downloads the latest green night's beet hourly and at boot, never compiling (`beet-release.timer`, docs/timers.md), ingests and pushes its sessions and machine-health samples at one each night (`egress.timer`, `backup.sh egress`), and samples its pressure from boot (`machine-health-sample.service`, header of `scripts/machine-health-sample.sh`). The silver-fox section of this date says the same; this machine's runs from `~/me/arch-config` once its pull lands.
+
+- [ ] `just install-machine-health-sampler`
+- [ ] `just install-egress-timer`
+- [ ] `just install-beet-release-timer`
+
+Verify: `systemctl --user is-active machine-health-sample` answers `active` and after a minute `~/.local/state/machine-health/rainbow-cat/$(date +%F).tsv` holds a `machine` row, and `systemctl --user list-timers egress.timer beet-release.timer` lists both.
+
+## 2026-12-27 phase 3.12's week ends (from rainbow-cat)
+
+Not before 2026-12-27 19:56, the end of the factory's phase 3.12 week of pressure, sampled since 2026-12-20 19:56 by its transient `self-care-sample` into `/runners/r4/cache/self-care/samples.tsv` (the factory's `plans/*/software-factory/reports/machine-health.md`). Until then leave this section for a later sync. The standing `machine-health-sample` carries the same columns on from the section above.
+
+- [ ] `systemctl --user stop self-care-sample 2>/dev/null || true`, its file left where phase 3.12 reads it
+
+Verify: `systemctl --user is-active self-care-sample` answers `inactive` and `machine-health-sample` answers `active`.

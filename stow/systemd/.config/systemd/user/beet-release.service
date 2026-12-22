@@ -1,0 +1,14 @@
+# The beet each machine runs, the latest green night's released binary (`scripts/beet-release.sh`).
+# Installed by `just install-beet-release-timer`.
+[Unit]
+Description=Install beet's latest released nightly binary
+
+[Service]
+Type=oneshot
+Slice=agents.slice
+# a login shell, for the PATH the profile sets
+ExecStart=/usr/bin/bash -lc 'exec "$HOME/me/arch-config/scripts/beet-release.sh"'
+Nice=19
+IOSchedulingClass=idle
+# a failed release's notification waits up to 8h for its button
+TimeoutStartSec=9h

@@ -38,6 +38,7 @@ Read the entry before touching its subject.
 - Cursor theme: `neverlost/readme.md`
 - Shared assets bucket: `docs/assets.md`
 - Backups: `docs/backups.md`, run through the `backup` skill
+- Timers, and why one catching up at boot never compiles: `docs/timers.md`
 - Runners (`/runners/rN`), which drive holds each, giving a drive to them and moving one: header of `scripts/runners.sh`
 - The factory's pages, served on each device, its port and the address it listens on: comment on `factory-server` in `justfile`
 - Memory caps for agents and the out-of-memory kills a test causes on purpose: headers of `stow/systemd/.config/systemd/user/agents.slice` and `oomtest.slice` beside it
