@@ -395,8 +395,11 @@ install-apps:
 
 # Keep LibreOffice independently of the preinstall cleanup. Arch bundles dig in bind.
 # Mullvad's package includes the GUI, daemon and CLI; account and connection settings stay local.
+# Claude Desktop is Anthropic's Linux beta, repackaged from its .deb by Omarchy, which leaves Cowork's
+# VM stack optional: qemu-system-x86, edk2-ovmf and virtiofsd, which the package's Debian-path links resolve to.
 install-omarchy-apps:
-	omarchy pkg add bind firefox libreoffice-fresh mullvad-vpn qbittorrent
+	omarchy pkg add bind firefox libreoffice-fresh mullvad-vpn qbittorrent \
+		claude-desktop qemu-system-x86 edk2-ovmf virtiofsd
 	sudo systemctl enable --now mullvad-daemon.service
 
 # Install ADB and the udev rules for USB access without sudo.
@@ -559,10 +562,11 @@ setup-transcribe-file:
 	HF_HUB_DISABLE_XET=1 "$venv/bin/python" -c 'from faster_whisper.utils import download_model; print(download_model("large-v3-turbo"))' 2>&1 | grep -v HF_TOKEN
 	echo "PASS setup-transcribe-file"
 
-# gaming / GPU stack — wanted on both rainbow-cat and silver-fox
+# gaming / GPU stack, wanted on both rainbow-cat and silver-fox
+# xone tracks git: its last release, 0.5.8, does not build against omarchy's 7.3.10 kernel
 install-extras:
 	sudo pacman -S --noconfirm --needed cuda steam
-	yay -S --noconfirm --needed xone-dkms xone-dongle-firmware
+	yay -S --noconfirm --needed xone-dkms-git xone-dongle-firmware
 	just install-nvidia-deps
 	# NOTE: silver-fox Optimus power management (dGPU off on battery) is a separate step.
 	just setup-voxtype-gpu
@@ -652,6 +656,7 @@ stow-symlinks-init:
 	~/.cargo												\
 	~/.config/chrome-flags.conf			\
 	~/.config/electron-flags.conf		\
+	~/.config/claude-desktop-flags.conf	\
 	~/.config/ghostty								\
 	~/.config/mimeapps.list 				\
 	~/.config/obs-studio						\

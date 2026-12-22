@@ -41,12 +41,16 @@
         { "id": "omarchy.agents" },
         { "id": "omarchy.bluetooth" },
         { "id": "omarchy.network" },
+        { "id": "omarchy.mv7plus" },
         { "id": "omarchy.audio" },
         { "id": "omarchy.monitor" },
         { "id": "omarchy.power" }
       ],
       "tray": []
     }
+  },
+  "dock": {
+    "visibility": "hidden"
   },
   "plugins": [
     { "id": "io.voxtype.settings" }

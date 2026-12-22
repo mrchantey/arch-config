@@ -16,3 +16,15 @@ Not before 2026-12-27 19:56, the end of the factory's phase 3.12 week of pressur
 - [ ] `systemctl --user stop self-care-sample 2>/dev/null || true`, its file left where phase 3.12 reads it
 
 Verify: `systemctl --user is-active self-care-sample` answers `inactive` and `machine-health-sample` answers `active`.
+
+## 2026-12-23 Claude Desktop, and xone from git (from silver-fox)
+
+`just install-omarchy-apps` now installs Claude Desktop and the VM stack its Cowork needs, and `stow/electron` holds the flags file that gives it the keyring (`docs/chromium-flags.md`). `just install-extras` now takes `xone-dkms-git`, since xone 0.5.8 does not build against Omarchy's 7.3.10 kernel (the recipe's comment).
+
+- [ ] `just stow-symlinks`, links `~/.config/claude-desktop-flags.conf`, before the app first starts
+- [ ] (ask first) the `os-update` skill and a reboot, where `uname -r` is older than 7.3.10: `omarchy pkg add` does not refresh the package lists, so an older list asks for a removed build, and Cowork's `vhost_vsock` only loads for the installed kernel
+- [ ] (ask first) `just install-omarchy-apps`
+- [ ] (ask first) `yay -S --needed xone-dkms-git` in a terminal, answering `y` to replace `xone-dkms`, which `--noconfirm` would refuse
+- [ ] (ask first) open Claude Desktop and sign in
+
+Verify: `dkms status` lists `xone` as installed for `uname -r`, `~/.config/Claude/logs/main.log` has no `isEncryptionAvailable=false`, Claude is still signed in after quitting and reopening it, and a Cowork task runs.
