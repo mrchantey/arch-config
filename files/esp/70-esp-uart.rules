@@ -4,7 +4,7 @@
 #
 # The ESP32-S3's native USB-JTAG, which probe-rs flashes and reads RTT over.
 # probe-rs's own rules file is not installed: every rule in it names the
-# plugdev group, which Arch does not have, so udev drops them. Matched on the
+# plugdev group, which Arch does not create, so udev drops them. Matched on the
 # device's own attributes (ATTR), since ATTRS did not fire for it.
 SUBSYSTEM=="usb", ATTR{idVendor}=="303a", ATTR{idProduct}=="1001", MODE="0660", GROUP="wheel", TAG+="uaccess"
 # The USB-UART bridges on a dev board's UART port.
