@@ -11,6 +11,5 @@ Verify: `systemctl --user is-active self-care-sample` answers `inactive` and `ma
 Installed, signed in and rebooted into 7.3.10, `xone` built from git, and `plan.sh continue` moves a Desktop session into its runner's slice. What is left to check:
 
 - [ ] quit and reopen Claude Desktop, expect it still signed in and no `isEncryptionAvailable=false` in `~/.config/Claude/logs/main.log`
-- [ ] `beet-egress ingest pete --live` in `~/me/beet_egress` takes a Desktop session's transcript, once its types hold the fields newer Claude Code versions write
 
-Verify: the two above. Cowork is untested on silver-fox and not needed.
+Verify: the check above. Cowork is untested on silver-fox and not needed.
