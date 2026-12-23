@@ -2,7 +2,7 @@
 
 `factory-server.service` now unsets `DISPLAY` and `WAYLAND_DISPLAY` (the `factory-server` recipe's comment), so beet serves the factory on its headless runner whether the service started at boot or after a login. With the desktop's display it ran beet's windowless winit loop, where a change took 30 to 70 s to reach a page against under a second headless (the factory's `plans/running/factory-dashboard/record.md`, phase 1.1).
 
-- [ ] `just factory-server silver-fox`, rewrites the unit and restarts the service where it exists, or installs it where it does not yet
+The unit is rewritten here, but the service fails until a beet newer than 2026-12-18's is installed, which the section below brings, so only the Verify remains.
 
 Verify: `tr '\0' '\n' </proc/$(systemctl --user show -p MainPID --value factory-server)/environ | grep -c DISPLAY` prints 0, and `http://localhost:7337/` answers.
 

@@ -27,4 +27,4 @@ Verify: `systemctl --user is-active self-care-sample` answers `inactive` and `ma
 - [ ] (ask first) `yay -S --needed xone-dkms-git` in a terminal, answering `y` to replace `xone-dkms`, which `--noconfirm` would refuse
 - [ ] (ask first) open Claude Desktop and sign in
 
-Verify: `dkms status` lists `xone` as installed for `uname -r`, `~/.config/Claude/logs/main.log` has no `isEncryptionAvailable=false`, Claude is still signed in after quitting and reopening it, and a Cowork task runs.
+Verify: `dkms status` lists `xone` as installed for `uname -r`, `~/.config/Claude/logs/main.log` has no `isEncryptionAvailable=false`, and Claude is still signed in after quitting and reopening it. Cowork is untested on silver-fox and not needed.
