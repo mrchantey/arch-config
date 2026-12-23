@@ -14,3 +14,12 @@ Not before the factory's `nightly/` holds a report whose `**Tag.**` line says it
 - [ ] (ask first, billed by the GB retrieved) `cd ~/me/beet_egress && beet-egress pull records`, the segments of every machine without their blobs
 
 Verify: `cat ~/.local/state/beet-release/installed` names the newest released tag, `~/.cargo/bin/beet` is a file rather than a link, `beet --help` answers, `systemctl --user is-active factory-server` answers `active`, and in `~/me/beet_egress` after a `beet-egress ingest pete --live`, `sqlite3 data.db 'SELECT DISTINCT host FROM machine_health_samples'` lists both `rainbow-cat` and `silver-fox`.
+
+## 2026-12-23 the factory's plans/running becomes plans/started (from rainbow-cat)
+
+The factory names a plan with a runner started, never running (its design item 173), so its folder moved from `plans/running` to `plans/started` in one commit. The pull moves every tracked file, a plan edit committed here first following it, but leaves what git ignores, a review's open draft and a probe's output, in `plans/running`, and a clone's `.agents/reply.md` link pointing there. Until it is carried over, a factory sync committing everything refuses, naming `plans/running`.
+
+- [ ] `~/me/factory/.agents/scripts/factory-sync.sh`, pulls the move
+- [ ] `~/me/factory/plans/started/software-factory/scripts/move-to-started.sh adopt`, carries each leftover file to `plans/started` and moves each reply link, printing how many
+
+Verify: `test ! -e ~/me/factory/plans/running` succeeds, `find /runners/*/repos/*/.agents/reply.md ~/me/*/.agents/reply.md -xtype l 2>/dev/null` prints nothing, and `~/me/factory/.agents/scripts/factory-sync.sh -m "silver-fox adopts plans/started"` answers `factory-sync: factory at ...`.
