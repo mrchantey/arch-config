@@ -19,12 +19,9 @@ Verify: `systemctl --user is-active self-care-sample` answers `inactive` and `ma
 
 ## 2026-12-23 Claude Desktop, and xone from git (from silver-fox)
 
-`just install-omarchy-apps` now installs Claude Desktop and the VM stack its Cowork needs, and `stow/electron` holds the flags file that gives it the keyring (`docs/chromium-flags.md`). `just install-extras` now takes `xone-dkms-git`, since xone 0.5.8 does not build against Omarchy's 7.3.10 kernel (the recipe's comment).
+Installed, signed in and rebooted into 7.3.10, `xone` built from git, and `plan.sh continue` moves a Desktop session into its runner's slice. What is left to check:
 
-- [ ] `just stow-symlinks`, links `~/.config/claude-desktop-flags.conf`, before the app first starts
-- [ ] (ask first) the `os-update` skill and a reboot, where `uname -r` is older than 7.3.10: `omarchy pkg add` does not refresh the package lists, so an older list asks for a removed build, and Cowork's `vhost_vsock` only loads for the installed kernel
-- [ ] (ask first) `just install-omarchy-apps`
-- [ ] (ask first) `yay -S --needed xone-dkms-git` in a terminal, answering `y` to replace `xone-dkms`, which `--noconfirm` would refuse
-- [ ] (ask first) open Claude Desktop and sign in
+- [ ] quit and reopen Claude Desktop, expect it still signed in and no `isEncryptionAvailable=false` in `~/.config/Claude/logs/main.log`
+- [ ] `beet-egress ingest pete --live` in `~/me/beet_egress` takes a Desktop session's transcript, once its types hold the fields newer Claude Code versions write
 
-Verify: `dkms status` lists `xone` as installed for `uname -r`, `~/.config/Claude/logs/main.log` has no `isEncryptionAvailable=false`, and Claude is still signed in after quitting and reopening it. Cowork is untested on silver-fox and not needed.
+Verify: the two above. Cowork is untested on silver-fox and not needed.

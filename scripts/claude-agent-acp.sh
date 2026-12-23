@@ -8,8 +8,7 @@
 # mise prints "mise <config> tools: <pkg>@<version>" to STDOUT on EVERY run, not only when
 # it installs something. For a TUI like claude or codex that line is cosmetic. Here it is
 # not: Zed speaks ACP to this process, which is JSON-RPC over stdio, so a non-JSON line at
-# the head of stdout corrupts the protocol stream on every single launch. scripts/acp-tee.sh
-# passes stdout through byte for byte by design, so it will not paper over this either.
+# the head of stdout corrupts the protocol stream on every single launch.
 #
 # Kept from mise-tool.sh: the tool installs on first use and self-updates thereafter,
 # and MISE_MINIMUM_RELEASE_AGE=0 bypasses mise's release cooldown, which would otherwise

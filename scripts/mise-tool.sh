@@ -12,7 +12,7 @@
 # for omarchy's own by `scripts/remove-preinstalls.sh`.
 #
 # A coding agent runs in `agents.slice` (stow/systemd), capped below the machine with
-# everything it starts, as Zed's do through scripts/acp-tee.sh: a scope execs in place,
+# everything it starts, as Zed's do through their `agent_servers` command (stow/zed): a scope execs in place,
 # keeping the terminal, its stdio and its Ctrl+C. One already in `agents.slice` or a
 # runner's `agents-<runner>.slice` beneath it stays there, and without a user systemd,
 # ie over ssh with no session, it runs where it is.

@@ -237,11 +237,6 @@ for _, key in ipairs({ "PAUSE", "INSERT" }) do
   -- Toggle: read the highlighted selection aloud; press again to stop.
   -- SHIFT + the dictation keys, so speak/listen sit on the same fingers.
   o.bind("SHIFT + " .. key, "Read selection aloud", "~/me/arch-config/scripts/tts.sh toggle")
-
-  -- CTRL + the same keys reads the last reply from the coding agent in Zed, no highlighting.
-  -- Provider-agnostic: it reads the ACP stream tapped by scripts/acp-tee.sh, so it works for
-  -- whichever agent the panel is running. Press again to stop.
-  o.bind("CTRL + " .. key, "Read last agent reply aloud", "~/me/arch-config/scripts/tts.sh last")
 end
 
 --------------------------------------------------------------------------------

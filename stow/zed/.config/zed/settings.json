@@ -7,9 +7,8 @@
  "agent_buffer_font_size": 20.0,
  "agent_ui_font_size": 25.0,
  "git_commit_buffer_font_size": 20.0,
-	// Agents run behind ~/me/arch-config/scripts/acp-tee.sh, which taps the ACP stream on its way
-	// to Zed so CTRL+PAUSE can read the last reply aloud (see scripts/acp-last.sh). The
-	// tap is protocol-level, so the same wrapper fits any agent listed here.
+	// Custom agents run in a scope of agents.slice (stow/systemd), capped below the machine
+	// with everything they start. A scope execs in place, keeping the agent's stdio for ACP.
 	//
 	// Cost of "type": "custom" is that Zed no longer installs or updates the adapter;
 	// `just install-mise-tools` owns it now. To hand it back, delete the command/args/env
@@ -30,28 +29,28 @@
     "mode": ["auto", "bypassPermissions"],
 			},
 			"type": "custom",
-			"command": "/home/pete/me/arch-config/scripts/acp-tee.sh",
-			"args": ["/home/pete/.local/bin/claude-agent-acp"],
-			"env": { "ACP_TEE_NAME": "claude" },
+			"command": "/usr/bin/systemd-run",
+			"args": ["--user", "--scope", "--quiet", "--slice=agents.slice", "/home/pete/.local/bin/claude-agent-acp"],
 		},
-		// To tap this one too, same treatment: "type": "custom", command acp-tee.sh,
-		// args pointing at opencode's own ACP entry point.
 		"opencode": {
 			"type": "registry",
 		},
 		// beet's own agent, `examples/thread/acp_agent.bsx` of the operator's beet checkout,
-		// run by its release build (`~/.cargo/bin/beet`), tapped like claude's. Its sessions
-		// are stored under the project's `target/acp_agent`.
+		// run by its release build (`~/.cargo/bin/beet`) in agents.slice like claude's. Its
+		// sessions are stored under the project's `target/acp_agent`.
 		"beet": {
 			"type": "custom",
-			"command": "/home/pete/me/arch-config/scripts/acp-tee.sh",
+			"command": "/usr/bin/systemd-run",
 			"args": [
+				"--user",
+				"--scope",
+				"--quiet",
+				"--slice=agents.slice",
 				"/home/pete/.cargo/bin/beet",
 				"--package=fs:~/me/beet/examples/thread",
 				"--entry=acp_agent.bsx",
 				"--server=acp",
 			],
-			"env": { "ACP_TEE_NAME": "beet" },
 		},
 	},
 	// the active file's absolute path names the runner on the bar, see

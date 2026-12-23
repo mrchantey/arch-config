@@ -1,7 +1,7 @@
 # Every coding agent and everything it starts (builds, containers, VMs), capped below the
 # machine so a runaway is killed in here rather than starving the desktop. A launcher puts an
-# agent here with `systemd-run --user --scope --slice=agents.slice`: scripts/acp-tee.sh for
-# Zed's, scripts/mise-tool.sh for a terminal's. A runner's nests beneath as
+# agent here with `systemd-run --user --scope --slice=agents.slice`: Zed's `agent_servers` commands
+# (stow/zed) for its panel's, scripts/mise-tool.sh for a terminal's. A runner's nests beneath as
 # `agents-<runner>.slice`, which systemd parents to this one by name: the factory's
 # `plan.sh` moves the harness driving a plan there, and beet's engines start each process in
 # a scope of its own beside it, holding its environment's ceiling (beet_infra's

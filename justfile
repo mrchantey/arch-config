@@ -95,11 +95,9 @@ install-transcribe-file:
 	@echo "PASS install-transcribe-file"
 
 # symlink the Kokoro text-to-speech helper onto PATH (~/.local/bin is on PATH).
-# usage from any terminal: `tts gday mate` | `echo hi | tts` | `tts stop` | `tts last`
-# acp-tee.sh wraps the Zed agent (see stow/zed settings) and acp-last.sh reads its tap,
-# which is what `tts last` (CTRL+PAUSE) speaks.
+# usage from any terminal: `tts gday mate` | `echo hi | tts` | `tts stop`
 install-tts:
-	chmod +x scripts/tts.sh scripts/acp-tee.sh scripts/acp-last.sh
+	chmod +x scripts/tts.sh
 	mkdir -p ~/.local/bin
 	ln -sf ~/me/arch-config/scripts/tts.sh ~/.local/bin/tts
 	@echo "PASS install-tts"
@@ -628,8 +626,8 @@ install-mise-tools:
 	# binary; the desktop app is the separate `openai-codex-desktop` package, never installed.
 	bash scripts/mise-tool.sh --link
 	# ACP adapter for the Zed agent panel. Zed can install this itself, but only for a
-	# "type": "registry" agent — we run it as "type": "custom" behind scripts/acp-tee.sh
-	# so the reply stream can be tapped for read-aloud, which means we own the install.
+	# "type": "registry" agent, and we run it as "type": "custom" in a scope of agents.slice
+	# (stow/zed settings), which means we own the install.
 	# NOT omarchy-mise-install: its wrapper used to leak a "mise ... tools:" line onto
 	# stdout on every run, and here stdout is Zed's JSON-RPC channel. Upstream now passes
 	# --quiet, so scripts/claude-agent-acp.sh (the same wrapper with that line sent to
