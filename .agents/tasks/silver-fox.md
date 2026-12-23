@@ -23,3 +23,12 @@ The factory names a plan with a runner started, never running (its design item 1
 - [ ] `~/me/factory/plans/started/software-factory/scripts/move-to-started.sh adopt`, carries each leftover file to `plans/started` and moves each reply link, printing how many
 
 Verify: `test ! -e ~/me/factory/plans/running` succeeds, `find /runners/*/repos/*/.agents/reply.md ~/me/*/.agents/reply.md -xtype l 2>/dev/null` prints nothing, and `~/me/factory/.agents/scripts/factory-sync.sh -m "silver-fox adopts plans/started"` answers `factory-sync: factory at ...`.
+
+## 2026-12-23 Claude Desktop's settings and look are shared (from rainbow-cat)
+
+Claude Desktop now draws Gruvbox Light Soft and Everforest, following the theme toggle, and its preferences sync through `files/claude-desktop/`. See `stow/claude/README.md`.
+
+- [ ] `just stow-symlinks`, links `~/.claude/mods`
+- [ ] (ask first) quit Claude Desktop, then `just sync-claude-desktop`, expect no `PENDING` line
+
+Verify: a new Code session in Claude Desktop is Gruvbox Light Soft in light mode and Everforest in dark mode.

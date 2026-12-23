@@ -10,6 +10,10 @@ It cannot be stowed because `omarchy-shell-config` writes it with `mktemp` + `mv
 
 Workflow: edit here and `just stow-files`, or tweak in the GUI and `just pull-files` to capture it.
 
+## claude-desktop/preferences.json
+
+The Claude Desktop preferences every machine shares, empty while all of them are at the app's defaults. The app keeps them in one file with account ids and session state and rewrites it as it runs, so `just sync-claude-desktop` carries single keys in both directions; the header of `scripts/claude-desktop-settings.py` says which, and which never. Everything else about the app is in `stow/claude/README.md`.
+
 ## systemd/logind.conf.d/
 
 Drop-ins for `/etc/systemd/logind.conf.d/`, installed by `just install-logind` with root. `30-lid-external-power.conf` stops a closed lid on mains power from suspending the laptop; its header has the reasoning, and the diagnosis is in `docs/devices/silver-fox.md`.

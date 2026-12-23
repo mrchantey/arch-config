@@ -29,6 +29,7 @@ Read the entry before touching its subject.
 - Removing Omarchy's preinstalled apps, launchers and agent wrappers: header of `scripts/remove-preinstalls.sh`
 - Global agent instructions and user skills, and which of them the factory repo holds: `stow/agents/README.md`
 - Dictation, transcription, TTS and sharing the GPU between them: `docs/transcription.md`
+- Claude Code and Claude Desktop, their settings, what syncs and the desktop look: `stow/claude/README.md`
 - Chrome, Chromium and Electron flags (mic gain during calls, the keyring): `docs/chromium-flags.md`
 - Audio and video development, beet's build dependencies and its audio rig (v4l2loopback, speech-dispatcher): header of `scripts/install-av-dev.sh`
 - Saved per-app volumes (WirePlumber state, tracked per device): comment on `stow-device` in `justfile`

@@ -278,6 +278,14 @@ setup-thunderbird *args:
 capture-thunderbird *args:
 	python3 scripts/thunderbird.py capture {{args}}
 
+# Carry Claude Desktop's own preferences between the app and files/claude-desktop/, whichever
+# side changed (header of scripts/claude-desktop-settings.py). Claude Code's settings and the
+# app's look are stowed by the `claude` package instead.
+#
+# sync Claude Desktop's preferences with the repo
+sync-claude-desktop:
+	python3 scripts/claude-desktop-settings.py
+
 # Canonicalize mutable state before Git compares or stores it, keeping semantic
 # changes visible without WirePlumber's nondeterministic serialization churn.
 setup-git-filters:
@@ -331,6 +339,7 @@ init-user:
 	just setup-git-filters
 	just stow-files-init
 	just stow-symlinks-init
+	just sync-claude-desktop
 	just setup-thunderbird
 	just setup-theme
 	just setup-editor

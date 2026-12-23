@@ -4,3 +4,8 @@
 *
 !.gitignore
 !settings.json
+!mods/
+!mods/**
+# the engine writes its API types and a tsconfig beside a mod it loads
+mods/*/.claude-plugin/types/
+mods/*/tsconfig.json

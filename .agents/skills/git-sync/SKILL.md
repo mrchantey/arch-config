@@ -41,6 +41,12 @@ git remote -v         # expect origin = github.com/mrchantey/arch-config
 
 ### 2. Commit local work ("our own")
 
+Capture any preference changed in the Claude Desktop app first, so it goes out with this commit:
+
+```sh
+just sync-claude-desktop
+```
+
 A sync exists to push your local edits, so commit them. **Before committing, look at the diff** and make sure nothing secret is being staged (credentials, tokens, `*.pem`, real keys — see `add-stow-module`):
 
 ```sh
@@ -106,6 +112,7 @@ git diff --name-only "$before" HEAD
 | `stow/hypr-<host>/` (device files) | device overrides re-stowed | `just stow-device "$(hostname)"` then `omarchy-restart-hyprctl` |
 | `stow/hypr/` (common hypr) | Hyprland holds config in memory | `omarchy-restart-hyprctl` (`hyprctl reload`) |
 | `files/omarchy/shell.json` | **copied, not stowed** — the repo edit is not live at all until it is copied into `~/.config/omarchy/` | `just stow-files` (it hot-reloads on write, so no restart). If the change was made in the GUI instead, capture it the other way with `just pull-files` |
+| `files/claude-desktop/preferences.json` | **copied, not stowed**, and the running app would write over it | `just sync-claude-desktop`. A `PENDING` line means the app is open: tell the user to quit it and run the recipe again |
 | `stow/fcitx5/conf/<addon>.conf` (e.g. `keyboard.conf` — the hint hotkeys) | a **per-addon** config; the daemon caches it at startup. **`fcitx5-remote -r` does NOT pick this up** — that only reloads fcitx5's *global* `config`, not addon configs | reload just that addon over dbus (daemon keeps running, no input drop): `gdbus call --session --dest org.fcitx.Fcitx5 --object-path /controller --method org.fcitx.Fcitx.Controller1.ReloadAddonConfig "<addon>"` (addon name = the conf filename without `.conf`, e.g. `keyboard`). Bulletproof fallback (resets IME state briefly): `... --method org.fcitx.Fcitx.Controller1.Restart` |
 | fcitx5's top-level `config` (i.e. `~/.config/fcitx5/config`, **not** under `conf/`) | the daemon's **global** config (IME-switch hotkeys etc.) | `fcitx5-remote -r` (`ReloadConfig`) — global config only |
 | `stow/voxtype/`, `scripts/voxtype-*`, or voxtype `just` recipes | daemon caches model/config at startup | `just restart-voxtype`; if the drop-in *generation* logic changed, re-run `just setup-voxtype-service` (and `just setup-voxtype-gpu` if GPU pinning changed) |
