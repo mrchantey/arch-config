@@ -30,6 +30,7 @@ init:
 	install-machine-health-sampler	\
 	install-egress-timer	\
 	install-beet-release-timer	\
+	install-factory-dispatcher	\
 	install-transcribe	\
 	install-transcribe-file	\
 	install-tts				\
@@ -74,6 +75,17 @@ install-beet-release-timer:
 	systemctl --user daemon-reload
 	systemctl --user enable --now beet-release.timer
 	@echo "PASS install-beet-release-timer"
+
+# The factory's dispatcher, which starts its next work here in a free runner while the account's week
+# is used slower than it passes. `~/me/factory/.agents/scripts/dispatcher.py show` says what the next
+# would do, `systemctl --user stop factory-dispatcher.timer` stops it.
+#
+# start the factory's work on this machine every fifteen minutes
+install-factory-dispatcher:
+	stow --no-folding -d stow -vt ~ systemd
+	systemctl --user daemon-reload
+	systemctl --user enable --now factory-dispatcher.timer
+	@echo "PASS install-factory-dispatcher"
 
 # symlink the audio capture+transcribe helper onto PATH (~/.local/bin is on PATH).
 # usage from any terminal: `transcribe [name]` -> name.wav + name.txt (default: out)

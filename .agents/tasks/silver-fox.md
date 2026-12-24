@@ -32,3 +32,13 @@ Claude Desktop now draws Gruvbox Light Soft and Everforest, following the theme 
 - [ ] (ask first) quit Claude Desktop, then `just sync-claude-desktop`, expect no `PENDING` line
 
 Verify: a new Code session in Claude Desktop is Gruvbox Light Soft in light mode and Everforest in dark mode.
+
+## 2026-12-24 the factory's dispatcher starts work on this machine (from rainbow-cat)
+
+A timer now resumes this machine's headless agent sessions after a reboot, has the nightly runner take a red night nobody diagnosed, and starts the ledger's next ready plan in a free runner, while the account's week is used slower than it passes (the factory's README, "The dispatcher"). It claims by a push, so both machines run one.
+
+- [ ] `~/me/factory/.agents/scripts/factory-sync.sh`, pulls the dispatcher
+- [ ] `~/me/factory/.agents/scripts/dispatcher.py show`, says what a tick would do here and starts nothing
+- [ ] (ask first, agents start here unattended from then on) `just install-factory-dispatcher`
+
+Verify: `systemctl --user list-timers factory-dispatcher.timer` names its next run, at another minute of the quarter hour than rainbow-cat's, and `journalctl --user -u factory-dispatcher -n 20` holds a tick's lines after it.

@@ -1,0 +1,14 @@
+# Starts again what a reboot stopped, then the factory's next ready plan in a free runner, by
+# rule (the factory's `.agents/scripts/dispatcher.py`, its header). What it starts runs in units of
+# its own. Installed by `just install-factory-dispatcher`.
+[Unit]
+Description=Start the factory's next work on this machine
+
+[Service]
+Type=oneshot
+Slice=agents.slice
+# a login shell, for the harness and the PATH the profile sets
+ExecStart=/usr/bin/bash -lc 'exec "$HOME/me/factory/.agents/scripts/dispatcher.py"'
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=10min

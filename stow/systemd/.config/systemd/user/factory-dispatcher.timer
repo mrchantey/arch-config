@@ -1,0 +1,14 @@
+# Never at boot: what a tick starts is agents and their builds, so a machine just turned on is
+# left to whoever turned it on (docs/timers.md). The delay is fixed per machine, which offsets
+# one machine's ticks from another's.
+[Unit]
+Description=The factory's dispatcher on this machine every fifteen minutes
+
+[Timer]
+OnCalendar=*:0/15
+RandomizedDelaySec=15min
+FixedRandomDelay=true
+Persistent=false
+
+[Install]
+WantedBy=timers.target
