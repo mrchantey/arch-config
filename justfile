@@ -749,6 +749,8 @@ stow-symlinks:
 		find stow/agents/.agents/skills -maxdepth 1 -type l -delete; \
 	fi
 	mkdir -p ~/.agents/skills
+	# a skill renamed, moved or deleted here leaves its old link dangling
+	find ~/.agents/skills -maxdepth 1 -xtype l -lname '*/arch-config/stow/agents/*' -delete
 	for skill in "${OMARCHY_PATH:-/usr/share/omarchy}"/default/agents/skills/*/; do skill="${skill%/}"; ln -sfn "$skill" ~/.agents/skills/"${skill##*/}"; done
 	# Claude Code reads only ~/.claude/skills, so that is one link to the shared
 	# dir. omarchy pre-creates it as a real dir too: clear it, carrying over synced/.
@@ -851,20 +853,22 @@ pull-files:
 #   badlogic/pi-mono     -> moved to earendil-works/pi
 # Re-verify with: gh api repos/<owner>/<name> -q .full_name
 #
-# beet_atproto sits beside beet because beet-cli's manifest names it as an
-# optional path dependency: cargo refuses to load the workspace without it,
-# so `just assets` (which builds beet-cli) needs the checkout even though the
-# `atproto` feature is never enabled here.
+# Every repository building on beet is here beside it, each taking beet by path,
+# `../beet`, and reading its instructions and skills in place. beet_fork holds
+# crates beet itself takes by path, so cargo refuses to load beet without it.
 write_repositories := "
 mrchantey/beet
 mrchantey/beet_fork
+mrchantey/beet_adapters
 mrchantey/beet_atproto
+mrchantey/beet_discord
 mrchantey/beet_egress
 mrchantey/beet_esp
 mrchantey/beet_eval
 mrchantey/beet_linux
 mrchantey/beet_yoto
 mrchantey/beetmash
+mrchantey/book-scan
 mrchantey/arch-config
 mrchantey/factory
 mrchantey/personal

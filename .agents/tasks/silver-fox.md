@@ -30,3 +30,12 @@ A timer now resumes this machine's headless agent sessions after a reboot, has t
 - [ ] (ask first, agents start here unattended from then on) `just install-factory-dispatcher`
 
 Verify: `systemctl --user list-timers factory-dispatcher.timer` names its next run, at another minute of the quarter hour than rainbow-cat's, and `journalctl --user -u factory-dispatcher -n 20` holds a tick's lines after it.
+
+## 2026-12-24 beet's skills live in beet (from rainbow-cat)
+
+`beet-audit-free-fns`, `beet-create-cli` and `beet-rendering` moved from `stow/agents` into beet's `.agents/skills`, which every repository building on beet reads in place, and `pull-repos` now clones each of those repositories.
+
+- [ ] `just stow-symlinks`, removes the three dangling links
+- [ ] `just pull-repos`, clones whichever of `beet_adapters`, `beet_discord` and `book-scan` is missing
+
+Verify: `find ~/.agents/skills -maxdepth 1 -xtype l` prints nothing, and `ls ~/me/beet/.agents/skills/beet-rendering/SKILL.md` succeeds.
