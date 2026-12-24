@@ -7,7 +7,6 @@ When the cheap path is missing, ie a night's release failed, the timer never fal
 | Timer | When | Work |
 | --- | --- | --- |
 | `beet-release.timer` | hourly | downloads the latest released nightly beet (`scripts/beet-release.sh`) |
-| `factory-dispatcher.timer` | every 15 minutes, never catching up | resumes and starts the factory's agents, held after a boot until the first night or the button of its one notification (the factory's `.agents/scripts/dispatcher.py`) |
 | `egress.timer` | 01:00 | ingests and pushes this machine's sessions and samples with the saved build, never rebuilding it (`backup.sh egress`) |
 | `backup.timer` | 10 minutes after boot and hourly, `--if-due` | the backup (docs/backups.md), whose saved beet and beet-egress builds are rebuilt when a week old, the one timer still compiling |
 | `disk-sweep.timer` | 15 minutes after boot and hourly | sweeps stale build units (the `disk-cleanup` skill) |

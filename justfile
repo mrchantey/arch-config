@@ -30,7 +30,6 @@ init:
 	install-machine-health-sampler	\
 	install-egress-timer	\
 	install-beet-release-timer	\
-	install-factory-dispatcher	\
 	install-transcribe	\
 	install-transcribe-file	\
 	install-tts				\
@@ -78,7 +77,8 @@ install-beet-release-timer:
 
 # The factory's dispatcher, which starts its next work here in a free runner while the account's week
 # is used slower than it passes. `~/me/factory/.agents/scripts/dispatcher.py show` says what the next
-# would do, `systemctl --user stop factory-dispatcher.timer` stops it.
+# would do, `systemctl --user disable --now factory-dispatcher.timer` turns it off. In no machine's
+# install: whether local runners are started unattended is under review.
 #
 # start the factory's work on this machine every fifteen minutes
 install-factory-dispatcher:

@@ -23,14 +23,6 @@ The mod is linked and the preferences synced here, so only the Verify remains.
 
 Verify: a new Code session in Claude Desktop is Gruvbox Light Soft in light mode and Everforest in dark mode.
 
-## 2026-12-24 the factory's dispatcher starts work on this machine (from rainbow-cat)
-
-A timer now resumes this machine's headless agent sessions after a reboot, has the nightly runner take a red night nobody diagnosed, and starts the ledger's next ready plan in a free runner, while the account's week is used slower than it passes (the factory's README, "The dispatcher"). It claims by a push, so both machines run one.
-
-- [ ] (ask first, agents start here unattended from then on) `just install-factory-dispatcher`
-
-Verify: `systemctl --user list-timers factory-dispatcher.timer` names its next run, at another minute of the quarter hour than rainbow-cat's, and `journalctl --user -u factory-dispatcher -n 20` holds a tick's lines after it.
-
 ## 2026-12-24 beet's skills live in beet (from rainbow-cat)
 
 `beet-audit-free-fns`, `beet-create-cli` and `beet-rendering` moved from `stow/agents` into beet's `.agents/skills`, which every repository building on beet reads in place, and `pull-repos` now clones each of those repositories.
