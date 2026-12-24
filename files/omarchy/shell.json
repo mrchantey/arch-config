@@ -50,7 +50,7 @@
     }
   },
   "dock": {
-    "visibility": "hidden"
+    "visibility": "off"
   },
   "plugins": [
     { "id": "io.voxtype.settings" }

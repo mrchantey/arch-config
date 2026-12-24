@@ -745,6 +745,8 @@ stow-symlinks:
 	# (pete.workspaces, the bar's synced-workspaces widget), so it stays a real dir
 	# that `omarchy plugin clone` can keep writing its own clones into
 	mkdir -p ~/.config/omarchy/plugins
+	# and ~/.local/bin, where installers write: the omarchy package adds its omarchy-bar shim
+	mkdir -p ~/.local/bin
 	# ~/.ssh must already exist as a REAL dir, else stow folds the whole thing
 	# into a symlink pointing at this repo -- and the next ssh-keygen would
 	# write a PRIVATE KEY into version control. Only config is ever stowed.

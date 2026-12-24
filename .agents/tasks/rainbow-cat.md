@@ -13,3 +13,19 @@ Installed, signed in and rebooted into 7.3.10, `xone` built from git, and `plan.
 - [ ] quit and reopen Claude Desktop, expect it still signed in and no `isEncryptionAvailable=false` in `~/.config/Claude/logs/main.log`
 
 Verify: the check above. Cowork is untested on silver-fox and not needed.
+
+## 2026-12-23 the dock is off (from silver-fox)
+
+The Omarchy dock no longer slides out at the bottom of the screen or shows on an empty workspace, `dock.visibility` in `files/omarchy/shell.json`.
+
+- [ ] `just stow-files`, copies `shell.json`, which hot-reloads
+
+Verify: `omarchy dock visibility` answers `off`, and the pointer at the bottom edge brings nothing up.
+
+## 2026-12-24 double-clicking the bar no longer makes it transparent (from silver-fox)
+
+A shim in `~/.local/bin/omarchy-bar` ignores the bar's double click, see its header.
+
+- [ ] `just stow-symlinks`, links the shim, no restart needed
+
+Verify: double-clicking empty space in the middle of the bar leaves it opaque, and `omarchy-bar background` answers `opaque`.

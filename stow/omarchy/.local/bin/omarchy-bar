@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# Keeps the bar opaque when its empty space is double-clicked, by ignoring
+# `background cycle` and passing everything else to the real omarchy-bar.
+#
+# The bar's double-click handler (`cycleBackground` in Omarchy's Bar.qml) has no
+# setting, and the only other way to drop it is a clone of the whole bar, which
+# would miss every upstream fix. The handler runs `omarchy-bar background cycle`
+# in a login shell, where .bashrc puts ~/.local/bin first, so it lands here.
+# Naming a background still works, ie `omarchy bar background glassy` or the menu.
+
+[[ "$*" == "background cycle" ]] && exit 0
+
+exec "${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-bar" "$@"
