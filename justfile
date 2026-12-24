@@ -298,45 +298,19 @@ capture-thunderbird *args:
 sync-claude-desktop:
 	python3 scripts/claude-desktop-settings.py
 
-# Canonicalize mutable state before Git compares or stores it, keeping semantic
-# changes visible without WirePlumber's nondeterministic serialization churn.
-setup-git-filters:
-	git config --local filter.wireplumber-state.clean "python3 scripts/normalize_wireplumber_state.py"
-	git config --local filter.wireplumber-state.smudge cat
-	git config --local filter.wireplumber-state.required true
-	@echo "PASS setup-git-filters"
-
 # stow the per-device overrides (hypr device modules, plus anything else the
 # hypr-<device> package holds); idempotent. The rm clears regular files Omarchy
 # may have written in their place. Hyprland autoreloads the moment they vanish,
 # before stow relinks them, and require_optional silently skips the missing
 # modules, leaving the session on default monitors and input. The closing reload
 # re-reads them once linked.
-#
-# WirePlumber's state (saved per-app volumes) is per device and lives in the
-# package, so an app turned down shows up in git. WirePlumber saves by atomic
-# rename, which would replace a stowed file symlink, so the whole
-# ~/.local/state/wireplumber dir is folded. A real dir there is merged in, the
-# tracked copy winning, with WirePlumber stopped: it holds the state in memory
-# and rewrites the whole file on its next save. The clean filter installed by
-# setup-git-filters sorts records and JSON keys before Git compares them, so only
-# state changes appear. Change a saved volume through a mixer rather than editing
-# the file while WirePlumber runs.
 stow-device device:
 	rm -f 														\
 	~/.config/hypr/monitors.lua 					\
 	~/.config/hypr/input-device.lua 			\
 	~/.config/hypr/layout-device.lua 			\
 	~/.config/hypr/envs-device.lua
-	if [ -d ~/.local/state/wireplumber ] && [ ! -L ~/.local/state/wireplumber ]; then \
-		systemctl --user stop wireplumber; \
-		mkdir -p stow/hypr-{{device}}/.local/state/wireplumber; \
-		find ~/.local/state/wireplumber -mindepth 1 -maxdepth 1 \
-			-exec mv -n -t stow/hypr-{{device}}/.local/state/wireplumber {} +; \
-		rm -rf ~/.local/state/wireplumber; \
-	fi
 	cd stow && stow -vt ~ hypr-{{device}}
-	systemctl --user is-active -q wireplumber || systemctl --user start wireplumber
 	[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || hyprctl reload
 	@echo "PASS stow-device {{device}}"
 
@@ -348,7 +322,6 @@ init-sudo:
 
 # Run commands that must not be done as sudo
 init-user:
-	just setup-git-filters
 	just stow-files-init
 	just stow-symlinks-init
 	just sync-claude-desktop

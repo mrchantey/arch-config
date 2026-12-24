@@ -18,6 +18,9 @@ modifiers = []
 # mic is open and restores it on release, so music keeps playing quietly under
 # dictation instead of stopping dead. `pause_media` (MPRIS play/pause over D-Bus) is
 # the other half of the pair — enable one or the other, not both.
+# A stream that ends while ducked is never restored, so WirePlumber is told not to
+# remember playback volumes: wireplumber.conf.d/forget-playback-volumes.conf in the
+# `pipewire` package.
 pause_media = false
 duck_media = true
 duck_media_volume_percent = 20

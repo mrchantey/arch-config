@@ -29,3 +29,16 @@ A shim in `~/.local/bin/omarchy-bar` ignores the bar's double click, see its hea
 - [ ] `just stow-symlinks`, links the shim, no restart needed
 
 Verify: double-clicking empty space in the middle of the bar leaves it opaque, and `omarchy-bar background` answers `opaque`.
+
+## 2026-12-24 WirePlumber's state leaves the repo, and playback volumes are forgotten (from silver-fox)
+
+`stream-properties` is no longer tracked, so `~/.local/state/wireplumber` becomes a real directory again and the git filter goes. Playback streams now always start at full volume, so dictation's ducking can no longer leave an app stuck quiet, see the header of `stow/pipewire/.config/wireplumber/wireplumber.conf.d/forget-playback-volumes.conf`. If the pull conflicts on `stream-properties`, keep the deletion with `git rm`.
+
+- [ ] `just stow-symlinks`, links `forget-playback-volumes.conf`
+- [ ] `systemctl --user stop wireplumber`, audio drops until it starts again below
+- [ ] `d=~/.local/state/wireplumber; if [ -L "$d" ]; then src=$(readlink -m "$d"); rm "$d"; if [ -d "$src" ]; then mv "$src" "$d"; else mkdir -p "$d"; fi; fi`, moves the state out of the repo, keeping mic gains and default devices
+- [ ] `rm -f ~/.local/state/wireplumber/{stream-properties,.gitignore}`, clears the saved per-app volumes
+- [ ] `systemctl --user start wireplumber`
+- [ ] `git config --local --remove-section filter.wireplumber-state 2>/dev/null || true`
+
+Verify: `readlink ~/.local/state/wireplumber` prints nothing, `git status` in `~/me/arch-config` lists nothing under `wireplumber`, `wpctl status` shows the KEF sink and the BRIO source, and after a dictation over playing audio `grep Output/Audio ~/.local/state/wireplumber/stream-properties` finds nothing.

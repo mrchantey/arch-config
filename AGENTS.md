@@ -32,7 +32,6 @@ Read the entry before touching its subject.
 - Claude Code and Claude Desktop, their settings, what syncs and the desktop look: `stow/claude/README.md`
 - Chrome, Chromium and Electron flags (mic gain during calls, the keyring): `docs/chromium-flags.md`
 - Audio and video development, beet's build dependencies and its audio rig (v4l2loopback, speech-dispatcher): header of `scripts/install-av-dev.sh`
-- Saved per-app volumes (WirePlumber state, tracked per device): comment on `stow-device` in `justfile`
 - Codex `/voice`: header of `stow/pipewire/.config/pipewire/client.conf.d/codex-voice.conf`
 - Thunderbird shared preferences, encrypted account snapshots and restore: `stow/thunderbird/README.md`
 - Links opening on the wrong workspace: headers of `scripts/launch-here.sh` and `scripts/chrome-here.sh`

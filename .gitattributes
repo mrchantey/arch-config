@@ -1,2 +1,0 @@
-# Hide WirePlumber's nondeterministic stream and JSON key ordering.
-stow/hypr-*/.local/state/wireplumber/stream-properties filter=wireplumber-state
