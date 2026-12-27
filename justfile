@@ -42,6 +42,21 @@ install-cargo-queue:
 	mkdir -p ~/.local/bin
 	ln -sfnT "{{ justfile_directory() }}/scripts/cargo-queue.sh" ~/.local/bin/cargo-queue
 
+# Limit each runner's memory on this machine, and all of them together, which lets `cargo-queue`
+# overlap their builds. Each machine opts in by itself: this is in no `init`. Where it is not
+# installed `agents.slice` keeps its own limits and one build runs at a time.
+#
+# limit each runner's memory here, and overlap their builds
+install-runner-limits:
+	mkdir -p ~/.config/systemd/user
+	stow --no-folding -d stow -vt ~ runner-limits
+	systemctl --user daemon-reload
+
+# undo install-runner-limits, while they run
+uninstall-runner-limits:
+	stow --no-folding -D -d stow -vt ~ runner-limits
+	systemctl --user daemon-reload
+
 # What each runner costs and how full the machine is, a row a minute into
 # `~/.local/state/machine-health/<host>/<date>.tsv`, which beet_egress ingests (header of
 # scripts/machine-health-sample.sh). A service of this account, from boot by `install-linger`.
