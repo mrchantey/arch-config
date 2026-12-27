@@ -34,6 +34,10 @@
 # locks so no build starts mid-delete. A profile whose lock a running build or
 # rust-analyzer check holds is skipped.
 #
+# An older cargo, ie the esp toolchain's, keeps its units in `deps` and
+# `.fingerprint`, often in a profile a newer one shares. `sweep` leaves those to
+# `prune` and still sweeps the rest.
+#
 # `du` reports uncompressed sizes, the disk is zstd compressed, so real savings
 # are smaller. Trust the `df` delta.
 #
@@ -182,10 +186,6 @@ locked() {
 
 sweep_profile() {
 	local profile=$1
-	if [[ -d "$profile/.fingerprint" ]]; then
-		echo "skip (pre build-dir layout, prune it instead): $profile"
-		return
-	fi
 	local flags=()
 	$dry_run && flags+=(--dry-run)
 	python3 -I "$here/sweep.py" "$profile" "${hours:-$(default_hours "$profile")}" "${flags[@]}" || echo "failed: sweep $profile"

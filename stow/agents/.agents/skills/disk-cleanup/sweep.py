@@ -13,7 +13,8 @@ JSON listing its deps' fingerprint hashes, and the unit's own
 hash, so they go once nothing under them was touched for HOURS; losing one costs
 a single non-incremental build of that crate.
 
-The caller holds the profile's cargo locks. Anything unreadable is kept.
+The caller holds the profile's cargo locks. Anything unreadable is kept. An older
+cargo's `build/<crate>-<hash>` holds no fingerprint, so it is.
 """
 
 import json
@@ -72,15 +73,27 @@ class Unit:
             path = os.path.join(fingerprint, name)
             try:
                 if name.endswith(".json"):
-                    with open(path) as file:
+                    with open_unread(path) as file:
                         self.deps.update(dep[3] for dep in json.load(file)["deps"])
                 elif "." not in name and not name.startswith(("dep-", "output-")):
-                    with open(path) as file:
+                    with open_unread(path) as file:
                         self.ids.add(int.from_bytes(bytes.fromhex(file.read().strip()), "little"))
             except (OSError, ValueError, KeyError, IndexError, TypeError):
                 self.pinned = True
         if not self.ids:
             self.pinned = True
+
+
+def open_unread(path):
+    """opens path leaving its atime alone, so where atime is kept a sweep never counts as a use"""
+
+    def opener(path, flags):
+        try:
+            return os.open(path, flags | os.O_NOATIME)
+        except PermissionError:  # only a file's owner may ask for it
+            return os.open(path, flags)
+
+    return open(path, opener=opener)
 
 
 def build_units(profile):
@@ -120,14 +133,18 @@ def stale_incremental(profile, cutoff):
 
 
 def touched_since(path, cutoff):
-    """whether anything under path was written, or read where atime is kept, after cutoff"""
+    """whether anything under path was written, or a file read where atime is kept, after cutoff
+
+    A directory's atime is left out: listing it, as this walk does, sets it.
+    """
     for root, dirs, files in os.walk(path):
         for name in dirs + files:
             try:
                 stat = os.lstat(os.path.join(root, name))
             except OSError:
                 continue
-            if max(stat.st_mtime, stat.st_atime) > cutoff:
+            read = stat.st_atime if name in files else 0
+            if max(stat.st_mtime, read) > cutoff:
                 return True
     return False
 
