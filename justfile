@@ -57,6 +57,19 @@ uninstall-runner-limits:
 	stow --no-folding -D -d stow -vt ~ runner-limits
 	systemctl --user daemon-reload
 
+# Memory kept for this account while the machine is short of it, which the reservations of
+# install-runner-limits hold within: a reservation counts only where every level above it holds one
+# too. `set-property` applies to the running units and persists, restarting nothing. Per machine,
+# as install-runner-limits is.
+#
+# reserve memory for the desktop and the runners, 8G unless named
+reserve-memory amount="8G":
+	for unit in user.slice "user-$(id -u).slice" "user@$(id -u).service"; do sudo systemctl set-property "$unit" MemoryLow={{ amount }} || exit 1; done
+	systemctl show user.slice "user-$(id -u).slice" "user@$(id -u).service" -p Id -p MemoryLow
+
+# undo reserve-memory, while they run
+unreserve-memory: (reserve-memory "0")
+
 # What each runner costs and how full the machine is, a row a minute into
 # `~/.local/state/machine-health/<host>/<date>.tsv`, which beet_egress ingests (header of
 # scripts/machine-health-sample.sh). A service of this account, from boot by `install-linger`.
