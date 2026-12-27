@@ -7,6 +7,7 @@ Claude Code's settings and the Claude Desktop app's look, shared by every machin
 | Setting | Home | Synced by |
 | --- | --- | --- |
 | Claude Code: model, effort, permissions, plugins, output style | `.claude/settings.json`, read by the CLI and by Desktop's Code tab | stow |
+| How a factory runner's session stands, shown live on every machine | `hooks` in `.claude/settings.json`, which run the factory's `.agents/scripts/live-state.py`: its header says what is sent, and a session driving no runner sends nothing | stow |
 | The desktop look | `.claude/mods/omarchy-look`, loaded by `CLAUDE_CODE_PLUGIN_DIRS` in `settings.json` | stow |
 | Launch flags | `stow/electron/.config/claude-desktop-flags.conf` (`docs/chromium-flags.md`) | stow |
 | Desktop's own preferences: notifications, keep awake, shortcuts, worktree limits | `files/claude-desktop/preferences.json` | `just sync-claude-desktop` |

@@ -30,5 +30,96 @@
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "switchModelsOnFlag": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "state=~/me/factory/.agents/scripts/live-state.py; [ ! -x $state ] || $state hook || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
 }
