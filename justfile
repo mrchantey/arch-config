@@ -42,11 +42,11 @@ install-cargo-queue:
 	mkdir -p ~/.local/bin
 	ln -sfnT "{{ justfile_directory() }}/scripts/cargo-queue.sh" ~/.local/bin/cargo-queue
 
-# Limit each runner's memory on this machine, and all of them together, which lets `cargo-queue`
-# overlap their builds. Each machine opts in by itself: this is in no `init`. Where it is not
-# installed `agents.slice` keeps its own limits and one build runs at a time.
+# Limit each runner's memory on this machine, and all of them together, and have `cargo-queue` run
+# each build in a unit of its own. Each machine opts in by itself: this is in no `init`. Where it is
+# not installed `agents.slice` keeps its own limits.
 #
-# limit each runner's memory here, and overlap their builds
+# limit each runner's memory here
 install-runner-limits:
 	mkdir -p ~/.config/systemd/user
 	stow --no-folding -d stow -vt ~ runner-limits
