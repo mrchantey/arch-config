@@ -446,6 +446,8 @@ install-rust:
 	# a bare-metal target with prebuilt core, beet's `check-embedded` compiles its
 	# embedded feature set for it without the esp toolchain
 	rustup target add thumbv7em-none-eabihf
+	# the 64 bit Arm boards and boxes beet cross builds a runtime for, linked by cargo-zigbuild
+	rustup target add aarch64-unknown-linux-gnu
 	just install-sccache
 	# cargo-zigbuild links against the zig that install-mise-tools puts on PATH
 	cargo binstall --no-confirm \
