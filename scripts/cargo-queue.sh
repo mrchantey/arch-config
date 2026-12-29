@@ -14,10 +14,11 @@ if (( $# == 0 )) || [[ $1 == --help || $1 == -h ]]; then
 	exit 0
 fi
 
-# How much of the last minute every process of a build's unit <cgroup> spent waiting on memory, a
-# percentage: a build held at its runner's limit with no swap left is never killed, only slowed until
-# it stops. One that is merely squeezed waits a little.
-STALLED=${CARGO_QUEUE_STALLED:-50}
+# The share of its time, a percentage, that every process of a build waits on memory once it has
+# stalled: held at its runner's limit with swap full it is never killed, only slowed until it all but
+# stops. One merely squeezed waits a tenth at most.
+STALLED=${CARGO_QUEUE_STALLED:-30}
+# how much of the last minute the unit <cgroup> spent so
 stall() { awk '/^full/ {split($3, kv, "="); printf "%d", kv[2]}' "$1/memory.pressure" 2>/dev/null || true; }
 # names a stalled build's unit <cgroup> and the one command that frees it
 say_stalled() {
@@ -96,19 +97,25 @@ if [[ -e $limits && $slice == */user@*.service/*.slice* ]] && systemctl --user s
 	weight=$(cat "/sys/fs/cgroup$slice/cpu.weight" 2>/dev/null || echo 100)
 	score=$(( $(cat /proc/self/oom_score_adj) + 100 + 50000 / (100 + weight) ))
 	unit=build-$$-$RANDOM.scope
-	# Says once, here and in the journal, when the build stalls, and again if it recovers and stalls.
-	# Stopping it is its runner's to choose.
+	# Kills a build stalled for minutes, a merge's too: every other on the machine waits behind it.
+	# Its runner sees it fail, told why here and in the journal.
 	(
 		exec 8>&- 9>&-
-		said=""
+		build=/sys/fs/cgroup$slice/$unit
+		window=${CARGO_QUEUE_STALLED_FOR:-300}
+		times=() waits=()
 		while sleep "${CARGO_QUEUE_WATCH:-30}" && [[ -d /proc/$$ ]]; do
-			share=$(stall "/sys/fs/cgroup$slice/$unit")
-			if (( ${share:-0} < STALLED )); then
-				said=""
-			elif [[ -z $said ]]; then
-				said=1
-				say_stalled "/sys/fs/cgroup$slice/$unit" "$share" | tee >(logger -t cargo-queue) >&2
-			fi
+			# read without a fork, since this too is slowed at the runner's limit
+			{ read -r _ && read -r _ _ _ _ waited; } 2>/dev/null <"$build/memory.pressure" || continue
+			times+=("$SECONDS") waits+=("${waited#total=}")
+			(( SECONDS - times[0] >= window )) || continue
+			share=$(( (waits[-1] - waits[0]) / (10000 * (SECONDS - times[0])) ))
+			times=("${times[@]:1}") waits=("${waits[@]:1}")
+			(( share >= STALLED )) || continue
+			printf 'cargo-queue: KILLED %s in %s, stalled: %s%% of the last %ss waiting on memory, holding %sM. Its runner is at its memory limit: free what else it holds, or build with fewer jobs, ie -j 4\n' \
+				"$unit" "${slice##*/}" "$share" "$window" "$(( $(<"$build/memory.current") >> 20 ))" | tee >(logger -t cargo-queue) >&2
+			systemctl --user kill --signal=SIGKILL "$unit"
+			break
 		done
 	) &
 	watcher=$!

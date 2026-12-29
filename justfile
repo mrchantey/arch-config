@@ -42,8 +42,8 @@ install-cargo-queue:
 	mkdir -p ~/.local/bin
 	ln -sfnT "{{ justfile_directory() }}/scripts/cargo-queue.sh" ~/.local/bin/cargo-queue
 
-# Limit each runner's memory on this machine, and all of them together, and have `cargo-queue` run
-# each build in a unit of its own. Each machine opts in by itself: this is in no `init`. Where it is
+# Limit each runner's memory on this machine, and all of them together, and the processes of each
+# agent's session, and have `cargo-queue` run each build in a unit of its own, killed once it stalls. Each machine opts in by itself: this is in no `init`. Where it is
 # not installed `agents.slice` keeps its own limits.
 #
 # limit each runner's memory here

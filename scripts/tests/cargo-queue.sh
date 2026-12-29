@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Proves `scripts/cargo-queue.sh` runs one command at a time, a merge's first, in a unit of its own on
-# a machine that limits its runners' memory, and that a process a command leaves behind never holds
+# a machine that limits its runners' memory and killed once stalled there, and that a process a command leaves behind never holds
 # the slot, against stand-ins for `cargo` and the factory's `merge-lock.sh`.
 #
 #   cargo-queue.sh   prints a line a check
@@ -97,5 +97,23 @@ if [[ $(cat /proc/self/cgroup) == */user@*.slice* ]]; then
 	check "killed before what started it" test "$("$queue" --exec cat /proc/self/oom_score_adj)" -gt "$(cat /proc/self/oom_score_adj)"
 	"$queue" --exec bash -c 'kill -KILL $$' 2> /dev/null || true
 	check "a killed build frees the slot" flock -n "$slot" true
+
+	# a runner at its limit with no swap, this shell's queue in it as an agent's is
+	tight=oomtest-queue$$.slice
+	# from no runner's folder, whose slice the build would go to
+	within() (cd / && CARGO_QUEUE_WATCH=1 CARGO_QUEUE_STALLED_FOR=8 systemd-run --user --quiet --scope --slice="$tight" "$queue" --exec "$@")
+	systemctl --user set-property --runtime "$tight" MemoryHigh=64M MemorySwapMax=0
+	within bash -c 'head -c 300M /dev/zero | tail' > /dev/null 2> "$root/stalled" & stalled=$!
+	sleep 3
+	check "a build at its runner's limit is not killed at once" kill -0 "$stalled"
+	check "the next one runs once it is killed" test "$(timeout 60 "$queue" --exec echo next)" = next
+	status=0
+	wait "$stalled" || status=$?
+	check "it fails" test "$status" != 0
+	check "saying why" grep -q 'KILLED build-.* waiting on memory' "$root/stalled"
+	check "in the journal too" grep -q "KILLED build-.* in $tight" <<< "$(journalctl --user -t cargo-queue --since -2min --no-pager; journalctl -t cargo-queue --since -2min --no-pager)"
+	check "one that fits is left alone, however long" within sleep 12
+	systemctl --user stop "$tight"
+	systemctl --user revert "$tight" 2> /dev/null
 fi
 exit $failed
