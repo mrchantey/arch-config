@@ -19,8 +19,9 @@ Usage: just sync-claude-desktop
 
 import json
 import os
-import tempfile
 from pathlib import Path
+
+import settings_sync
 
 PORTABLE = (
     "ccAutoArchiveInactiveDays",
@@ -44,22 +45,6 @@ PORTABLE = (
 )
 
 
-def merge(app: dict, repo: dict, base: dict | None) -> tuple[dict, dict]:
-    """The preferences to capture into the repo and to apply to the app.
-
-    A value of None is a key at the app's default, ie absent from the file. `base` is what
-    both sides held at the last sync, None on a machine's first, where the repo wins.
-    """
-    capture, apply = {}, {}
-    for key in PORTABLE:
-        ours, theirs = app.get(key), repo.get(key)
-        if ours == theirs:
-            continue
-        ours_changed = theirs is None if base is None else ours != base.get(key)
-        (capture if ours_changed else apply)[key] = ours if ours_changed else theirs
-    return capture, apply
-
-
 def patch(preferences: dict, changes: dict) -> dict:
     """`preferences` with `changes` applied, None removing a key."""
     return {key: value for key, value in {**preferences, **changes}.items() if value is not None}
@@ -70,14 +55,7 @@ def read(path: Path) -> dict | None:
 
 
 def write(path: Path, value: dict) -> None:
-    """Replaces the file atomically, private to this user unless it already has a mode."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    mode = path.stat().st_mode & 0o777 if path.exists() else 0o600
-    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
-    with os.fdopen(handle, "w") as file:
-        file.write(json.dumps(value, indent=2) + "\n")
-    os.chmod(temporary, mode)
-    os.replace(temporary, path)
+    settings_sync.write(path, json.dumps(value, indent=2) + "\n")
 
 
 def is_running(config_dir: Path) -> bool:
@@ -97,7 +75,7 @@ def sync(config_dir: Path, repo_file: Path, base_file: Path) -> list[str]:
     app = config.get("preferences", {})
     repo = read(repo_file) or {}
     base = read(base_file)
-    capture, apply = merge(app, repo, base)
+    capture, apply = settings_sync.merge(app, repo, base, PORTABLE)
 
     if capture:
         repo = dict(sorted(patch(repo, capture).items()))

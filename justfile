@@ -326,6 +326,13 @@ capture-thunderbird *args:
 sync-claude-desktop:
 	python3 scripts/claude-desktop-settings.py
 
+# Carry Codex's shared settings between ~/.codex/config.toml and files/codex/, whichever side
+# changed (header of scripts/codex-settings.py).
+#
+# sync Codex settings with the repo
+sync-codex:
+	uv run --script scripts/codex-settings.py
+
 # stow the per-device overrides (hypr device modules, plus anything else the
 # hypr-<device> package holds); idempotent. The rm clears regular files Omarchy
 # may have written in their place. Hyprland autoreloads the moment they vanish,
@@ -353,6 +360,7 @@ init-user:
 	just stow-files-init
 	just stow-symlinks-init
 	just sync-claude-desktop
+	just sync-codex
 	just setup-thunderbird
 	just setup-theme
 	just setup-editor

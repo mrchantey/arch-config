@@ -2,7 +2,6 @@
 /*
 !/.gitignore
 !/AGENTS.md
-!/config.toml
 !/rules/
 /rules/*
 !/rules/default.rules

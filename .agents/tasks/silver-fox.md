@@ -47,5 +47,24 @@ The ChatGPT desktop app, which holds Codex, is now installed by `just install-om
 
 - [ ] `just stow-symlinks`, links `codex-flags.conf`
 - [ ] (ask first) `just install-omarchy-apps`, sudo, installs `openai-codex-desktop`
+- [ ] `omarchy-webapp-remove ChatGPT`, drops Omarchy's web shortcut of the same name if it is still there
 
 Verify: ChatGPT opens from the launcher and is still signed in after quitting and reopening, and `xdg-mime query default application/vnd.openxmlformats-officedocument.wordprocessingml.document` prints `libreoffice-writer.desktop`.
+
+## 2026-12-30 Codex settings are synced, not stowed (from rainbow-cat)
+
+`~/.codex/config.toml` is now each machine's own file, sharing single settings through `files/codex/` (`stow/agents/README.md`). The pull leaves its old link dangling.
+
+- [ ] `[ ! -L ~/.codex/config.toml ] || rm ~/.codex/config.toml`, drops the old link
+- [ ] `rm -f stow/agents/.codex/config.toml`, removes any copy Codex wrote through the link since the pull
+- [ ] `just sync-codex`, writes this machine's own file from the shared settings
+
+Verify: `test -f ~/.codex/config.toml && test ! -L ~/.codex/config.toml`, and a second `just sync-codex` prints `nothing to sync`.
+
+## 2026-12-30 dictation skips the voice check (from rainbow-cat)
+
+Under load the check froze voxtype after the key was released, see the comment on `[vad]` in `stow/voxtype/.config/voxtype/config.toml`.
+
+- [ ] `just restart-voxtype`, the daemon reads its config only at start
+
+Verify: `grep -A1 '^\[vad\]' $XDG_RUNTIME_DIR/voxtype/config.toml` shows `enabled = false`, and a dictated phrase is typed.

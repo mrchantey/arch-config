@@ -152,3 +152,4 @@ text/x-info=dev.zed.Zed.desktop
 text/x-texinfo=dev.zed.Zed.desktop
 text/x-luatex=dev.zed.Zed.desktop
 text/vnd.typst=dev.zed.Zed.desktop
+x-scheme-handler/codex=chatgpt.desktop

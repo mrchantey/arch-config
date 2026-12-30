@@ -4,11 +4,13 @@ import importlib.util
 import json
 import os
 import socket
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "claude-desktop-settings.py"
+sys.path.insert(0, str(SCRIPT.parent))
 spec = importlib.util.spec_from_file_location("claude_desktop_settings", SCRIPT)
 settings = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(settings)

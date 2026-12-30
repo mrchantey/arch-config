@@ -62,8 +62,11 @@ flash_attention = true
 # take 60s. whisper.cpp's "vad time" log line is a running total, the per-clip cost is
 # the jump between lines. The energy backend avoids the threads but cannot separate
 # room noise from a soft "yes" at any threshold.
+# Off for that stall, ~1.5s per second of audio under load, which blocks the daemon with
+# the indicator still showing "recording". Raising voxtype's CPU weight does not help; one
+# thread would (`set_n_threads(1)` in voxtype's src/vad/whisper_vad.rs), then turn it on.
 [vad]
-enabled = true
+enabled = false
 backend = "whisper"
 
 [output]
