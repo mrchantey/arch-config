@@ -1,8 +1,22 @@
 #!/usr/bin/env bash
 # journalctl as omarchy-crash-watch sees it, first on its PATH alone (the drop-in
-# `stow/systemd/.config/systemd/user/omarchy-crash-watch.service.d/oomtest.conf`): the real
-# journalctl with every entry naming a unit of the oomtest group dropped, ie a test's planned
-# kill. The watcher reads one JSON entry per line, so the filter passes anything else through
-# whole, and flushes each line so a real kill is announced as it happens.
+# `stow/systemd/.config/systemd/user/omarchy-crash-watch.service.d/filter.conf`): the real
+# journalctl without the events that are expected work, which would otherwise raise a toast.
+#
+# - a planned out-of-memory kill, ie of a unit in the oomtest group (header of `oomtest.slice`)
+# - a core dump of development work, which whoever is running it already sees: a binary under
+#   `/runners`, a cargo `target` or cargo's bin, or a process an agent started, ie one under
+#   `agents.slice` or working in `/runners`
+#
+# The watcher reads one JSON entry per line, so anything else passes through whole, flushed
+# line by line so a real crash is announced as it happens.
 set -o pipefail
-/usr/bin/journalctl "$@" | jq -c --unbuffered 'select((.USER_UNIT? // "") | tostring | startswith("oomtest-") | not)'
+"${CRASH_WATCH_JOURNALCTL:-/usr/bin/journalctl}" "$@" | jq -c --unbuffered '
+  def field(name): .[name]? // "" | tostring;
+  select(
+    (field("USER_UNIT") | startswith("oomtest-"))
+    or (field("COREDUMP_EXE") | test("^/runners/|/target/|/[.]cargo/bin/"))
+    or (field("COREDUMP_CGROUP") | contains("/agents.slice/"))
+    or (field("COREDUMP_CWD") | startswith("/runners/"))
+    | not
+  )'

@@ -31,3 +31,21 @@ Verify: a new Code session in Claude Desktop is Gruvbox Light Soft in light mode
 - [ ] `just pull-repos`, clones whichever of `beet_adapters`, `beet_discord` and `book-scan` is missing
 
 Verify: `find ~/.agents/skills -maxdepth 1 -xtype l` prints nothing, and `ls ~/me/beet/.agents/skills/beet-rendering/SKILL.md` succeeds.
+
+## 2026-12-30 development crashes raise no toast (from rainbow-cat)
+
+The crash watcher now drops core dumps from development work as well as planned OOM kills (header of `scripts/crash-watch/journalctl`), and its drop-in is renamed from `oomtest.conf` to `filter.conf`.
+
+- [ ] `stow --no-folding -d stow -vt ~ -R systemd`, links `filter.conf` and removes the dangling `oomtest.conf`
+- [ ] `systemctl --user daemon-reload && systemctl --user restart omarchy-crash-watch.service`, picks up the filter
+
+Verify: `systemctl --user cat omarchy-crash-watch.service` names `filter.conf` and no `oomtest.conf`, and `scripts/tests/crash-watch.sh` passes.
+
+## 2026-12-30 Codex desktop (from rainbow-cat)
+
+The ChatGPT desktop app, which holds Codex, is now installed by `just install-omarchy-apps`, with its own flags file (`docs/chromium-flags.md`).
+
+- [ ] `just stow-symlinks`, links `codex-flags.conf`
+- [ ] (ask first) `just install-omarchy-apps`, sudo, installs `openai-codex-desktop`
+
+Verify: ChatGPT opens from the launcher and is still signed in after quitting and reopening, and `xdg-mime query default application/vnd.openxmlformats-officedocument.wordprocessingml.document` prints `libreoffice-writer.desktop`.

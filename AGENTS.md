@@ -42,6 +42,7 @@ Read the entry before touching its subject.
 - Runners (`/runners/rN`), which drive holds each, giving a drive to them and moving one: header of `scripts/runners.sh`
 - The factory's pages, served on each device, its port and the address it listens on: comment on `factory-server` in `justfile`
 - Memory caps for agents and the out-of-memory kills a test causes on purpose: headers of `stow/systemd/.config/systemd/user/agents.slice` and `oomtest.slice` beside it
+- Which crashes and kills raise a desktop toast: header of `scripts/crash-watch/journalctl`
 - Freeing disk space, the hourly cargo sweep: header of `stow/agents/.agents/skills/disk-cleanup/disk-cleanup.sh`, run through the `disk-cleanup` skill
 - Handing changes to other devices: the `device-handoff` skill
 - A device's hardware and device config: `docs/devices/<hostname>.md`

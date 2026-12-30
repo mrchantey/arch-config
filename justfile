@@ -417,9 +417,11 @@ install-apps:
 # Mullvad's package includes the GUI, daemon and CLI; account and connection settings stay local.
 # Claude Desktop is Anthropic's Linux beta, repackaged from its .deb by Omarchy, which leaves Cowork's
 # VM stack optional: qemu-system-x86, edk2-ovmf and virtiofsd, which the package's Debian-path links resolve to.
+# openai-codex-desktop is OpenAI's ChatGPT desktop app, which holds Codex, as Omarchy repackages it. OpenAI's own
+# repository ships the same app as chatgpt-bin, which conflicts with it.
 install-omarchy-apps:
 	omarchy pkg add bind firefox libreoffice-fresh mullvad-vpn qbittorrent \
-		claude-desktop qemu-system-x86 edk2-ovmf virtiofsd
+		claude-desktop qemu-system-x86 edk2-ovmf virtiofsd openai-codex-desktop
 	sudo systemctl enable --now mullvad-daemon.service
 
 # Install ADB and the udev rules for USB access without sudo.
@@ -647,7 +649,7 @@ install-mise-tools:
 	# The list, and why it is ours rather than omarchy's, is in scripts/mise-tool.sh.
 	# `cf` must be spelled `npm:cf` -- mise's bare `cf` in the registry is Cloud Foundry,
 	# not Cloudflare. `codex` resolves to aqua:openai/codex, the CLI's standalone release
-	# binary; the desktop app is the separate `openai-codex-desktop` package, never installed.
+	# binary; the desktop app is a separate package, see `install-omarchy-apps`.
 	bash scripts/mise-tool.sh --link
 	# ACP adapter for the Zed agent panel. Zed can install this itself, but only for a
 	# "type": "registry" agent, and we run it as "type": "custom" in a scope of agents.slice
@@ -679,6 +681,7 @@ stow-symlinks-init:
 	~/.config/chrome-flags.conf			\
 	~/.config/electron-flags.conf		\
 	~/.config/claude-desktop-flags.conf	\
+	~/.config/codex-flags.conf			\
 	~/.config/ghostty								\
 	~/.config/mimeapps.list 				\
 	~/.config/obs-studio						\

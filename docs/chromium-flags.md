@@ -4,11 +4,12 @@ Chrome, Chromium and the Electron apps each read a flags file at startup, and tw
 
 ## Browser calls must not move the mic gain
 
-WebRTC's AGC does not stop at its own digital gain, it also turns the OS mic level. During a call it raises the source volume while it hears speech it judges too quiet and never lowers it again, and WirePlumber persists that like any user change, so the raised gain outlives the call, survives replug and reaches voxtype as clipped garbage. On silver-fox it took the Brio from its calibrated +6dB to +22dB. Chrome, Chromium and every Electron app (Element calls are WebRTC) do this through the `WebRtcAllowInputVolumeAdjustment` feature, which `--disable-features=WebRtcAllowInputVolumeAdjustment` turns off; the call keeps its digital gain, it just stops reaching outside the browser. The flag lives in four places:
+WebRTC's AGC does not stop at its own digital gain, it also turns the OS mic level. During a call it raises the source volume while it hears speech it judges too quiet and never lowers it again, and WirePlumber persists that like any user change, so the raised gain outlives the call, survives replug and reaches voxtype as clipped garbage. On silver-fox it took the Brio from its calibrated +6dB to +22dB. Chrome, Chromium and every Electron app (Element calls are WebRTC) do this through the `WebRtcAllowInputVolumeAdjustment` feature, which `--disable-features=WebRtcAllowInputVolumeAdjustment` turns off; the call keeps its digital gain, it just stops reaching outside the browser. The flag lives in five places:
 
 - `stow/chrome/.config/chrome-flags.conf`, read by `/usr/bin/google-chrome-stable`
 - `stow/electron/.config/electron-flags.conf`, read by the Arch electron wrappers, see the keyring section below
 - `stow/electron/.config/claude-desktop-flags.conf`, read by `/usr/bin/claude-desktop`
+- `stow/electron/.config/codex-flags.conf`, read by `/usr/bin/chatgpt`, the ChatGPT (Codex) desktop app
 - `~/.config/chromium-flags.conf`, which is omarchy's own copy rather than ours, so `just stow-files` appends the line if missing
 
 Flags apply only when the main process starts, so an already-running Chrome needs every window, PWAs included, closed first. Chromium keeps only the last `--disable-features` switch, so further features join the existing line comma separated, never a second line.
@@ -24,5 +25,7 @@ Element opens with "Your system has an unsupported keyring meaning the database 
 Omarchy fixes this for exactly one app: `--password-store=gnome-libsecret` is in its `config/chromium-flags.conf`, with a migration that appends it when missing. Every other Electron app is on its own, which is what the `electron` stow package is for. Arch's `element-desktop` is nothing but `exec electron43 /usr/lib/element/app.asar "$@"`, and `/usr/bin/electron43` reads `~/.config/electron43-flags.conf` first, then falls back to the unversioned `electron-flags.conf`, passing every non-comment line through as a flag. We stow the unversioned name so the file survives Element moving to electron44 on its own schedule; the cost is that a versioned file appearing later would shadow ours silently.
 
 Claude Desktop bundles its own Electron, so it never reads `electron-flags.conf`; its launcher reads `~/.config/claude-desktop-flags.conf` instead, stowed from the same package. It offers no weaker encryption, it just logs `[safeStorage] isEncryptionAvailable=false` to `~/.config/Claude/logs/main.log`, writes its secrets in plaintext and forgets the sign-in. That line names `backend=gnome_libsecret` even while failing, so go by `isEncryptionAvailable`, not the backend.
+
+The ChatGPT desktop app, which holds Codex, bundles its own runtime too and reads `~/.config/codex-flags.conf`, stowed from the same package with the same two flags.
 
 **Never accept the weaker encryption offer.** The basic backend derives its key from a hardcoded password, so once this flag is in place the database written under it cannot be decrypted, and the app needs a fresh login, which for Element means re-verifying the session. Worth reporting upstream: this hits every Electron app on Hyprland, and only chromium is patched.

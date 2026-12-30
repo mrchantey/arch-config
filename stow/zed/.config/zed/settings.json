@@ -19,7 +19,7 @@
 				"ultracode": false,
     "fast": false,
     "effort": "high",
-				"model": "opus",
+				"model": "sonnet",
 				"mode": "bypassPermissions",
 			},
 			"favorite_config_option_values": {
